@@ -3,8 +3,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const gazaNow = () =>
-  new Date().toLocaleTimeString("en-GB", {
+const gazaAt = (ms: number) =>
+  new Date(ms).toLocaleTimeString("en-GB", {
     timeZone: "Asia/Gaza",
     hour: "2-digit",
     minute: "2-digit"
@@ -25,7 +25,9 @@ const columns = (page: Page) =>
     );
 
 for (const locale of ["ar", "en"] as const) {
-  test(`${locale}: four labelled cells, one column below 560px`, async ({ page }) => {
+  test(`${locale}: four labelled cells, one column below 560px, never one alone`, async ({
+    page
+  }) => {
     await open(page, locale, 1280);
     const strip = page.locator("[data-spec-strip]");
     await expect(strip.locator("dt")).toHaveCount(4);
@@ -33,47 +35,73 @@ for (const locale of ["ar", "en"] as const) {
     await expect(strip.locator("li")).toHaveCount(4);
     expect(await columns(page)).toBe(4);
 
+    // One column below 560, two up to 1023, four from 1024: never a cell alone next to an empty
+    // block (A7 review: the auto-fit grid gave 3 + 1 between about 816 and 1066px).
     for (const [width, expected] of [
-      [360, 1],
+      [320, 1],
+      [359, 1],
       [559, 1],
       [560, 2],
-      [768, 2]
+      [768, 2],
+      [900, 2],
+      [1023, 2],
+      [1024, 4]
     ] as const) {
       await page.setViewportSize({ width, height: 900 });
       expect(await columns(page), `${width}px`).toBe(expected);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-        `${width}px`
-      ).toBeLessThanOrEqual(width);
+      // The strip itself never overflows (the page's header is checked from 360px up).
+      const box = await strip.evaluate((el) => ({
+        scroll: el.scrollWidth,
+        client: el.clientWidth
+      }));
+      expect(box.scroll, `${width}px`).toBeLessThanOrEqual(box.client);
     }
   });
 
-  test(`${locale}: the clock hydrates without warnings and shows Gaza time`, async ({
-    page,
-    request
-  }) => {
-    // The server's HTML has the placeholder, never a time (SPEC V-5, R1).
-    const html = await (await request.get(`/${locale}/preview`)).text();
-    expect(html).toMatch(/<time[^>]*data-gaza-clock[^>]*>--:--<\/time>/);
-
-    const problems: string[] = [];
-    page.on("console", (message) => {
-      if (/hydrat|did not match|mismatch/i.test(message.text())) problems.push(message.text());
-    });
-    page.on("pageerror", (error) => problems.push(error.message));
+  test(`${locale}: the stack chips read left to right, as in the design`, async ({ page }) => {
     await open(page, locale, 1280);
+    const xs = await page
+      .locator("[data-spec-strip] li")
+      .evaluateAll((items) => items.map((item) => item.getBoundingClientRect().x));
+    expect(xs[0]).toBeLessThan(xs[1]!); // Next.js before TypeScript, from the left
+  });
 
-    const clock = page.locator("[data-gaza-clock]");
-    await expect(clock).toHaveText(/^\d{2}:\d{2}$/);
-    const shown = await clock.textContent();
-    // Allow for the minute turning over between the page and this check.
-    const now = gazaNow();
-    const [h, m] = now.split(":").map(Number);
-    const before = new Date(Date.UTC(2000, 0, 1, h!, m! - 1)).toISOString().slice(11, 16);
-    expect([now, before]).toContain(shown);
-    expect(problems).toEqual([]);
-    // Its label is there for screen readers.
-    await expect(page.locator("[data-spec-strip] .sr-only").last()).not.toBeEmpty();
+  test.describe("in a browser far from Gaza", () => {
+    // Another zone than the test machine's, so dropping timeZone: "Asia/Gaza" fails (A7 review).
+    test.use({ timezoneId: "America/Los_Angeles" });
+
+    test(`${locale}: the clock hydrates without warnings and shows Gaza time`, async ({
+      page,
+      request
+    }) => {
+      // The server's HTML has a hidden placeholder and no <time> yet (SPEC V-5, R1).
+      const html = await (await request.get(`/${locale}/preview`)).text();
+      expect(html).toMatch(
+        /<span aria-hidden="true" data-gaza-clock-placeholder[^>]*>--:--<\/span>/
+      );
+      expect(html).not.toMatch(/data-gaza-clock[ >]/);
+
+      const problems: string[] = [];
+      page.on("console", (message) => {
+        if (/hydrat|did not match|mismatch|#418|#423|#425/i.test(message.text())) {
+          problems.push(message.text());
+        }
+      });
+      page.on("pageerror", (error) => problems.push(error.message));
+      await open(page, locale, 1280);
+
+      const clock = page.locator("[data-gaza-clock]");
+      await expect(clock).toHaveText(/^\d{2}:\d{2}$/);
+      const shown = (await clock.textContent())!;
+      expect(await clock.getAttribute("datetime")).toBe(shown);
+      // Allow for the minute turning over between the page and this check.
+      const now = Date.now();
+      expect([gazaAt(now), gazaAt(now - 60_000)]).toContain(shown);
+      expect(problems).toEqual([]);
+      await expect(page.locator("[data-gaza-clock-placeholder]")).toHaveCount(0);
+      // Its label is there for screen readers.
+      await expect(page.locator("[data-spec-strip] .sr-only").last()).not.toBeEmpty();
+    });
   });
 
   test(`${locale}: no serious accessibility issues in the strip`, async ({ page }) => {
@@ -86,11 +114,20 @@ for (const locale of ["ar", "en"] as const) {
   });
 }
 
-test("reduced motion: the strip's cells and dot do not animate", async ({ page }) => {
+test("reduced motion: the strip does not animate, and hovering moves nothing", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "ar", 1280);
   const names = await page
     .locator("[data-spec-strip], [data-spec-strip] *")
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
   expect(names.every((name) => name === "none")).toBe(true);
+
+  // No rotate or scale on the icon when its cell is hovered (D-022).
+  const cell = page.locator("[data-spec-strip] > div").nth(1);
+  await cell.hover();
+  await page.waitForTimeout(700);
+  const icon = await cell
+    .locator("dt > span[aria-hidden='true']")
+    .evaluate((el) => [getComputedStyle(el).rotate, getComputedStyle(el).scale]);
+  expect(icon).toEqual(["none", "none"]);
 });

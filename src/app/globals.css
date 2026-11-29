@@ -93,6 +93,8 @@
   /* Motion (P2-2, CSS first: D-013). Durations match src/lib/motion.ts. */
   --animate-line-rise: line-rise 1s var(--ease-reveal) both;
   --animate-fade-up: fade-up 0.9s var(--ease-reveal) both;
+  /* Spec strip cells (P4-3): the design's `cellin` rises 24px, more than fade-up's 18px. */
+  --animate-cell-in: cell-in 0.9s var(--ease-reveal) both;
   --animate-rule-draw: rule-draw 1.2s var(--ease-sweep) both;
   --animate-marquee: marquee 30s linear infinite;
   /* Hero (P4-2) */
@@ -156,6 +158,17 @@
     }
     to {
       transform: translateY(0);
+    }
+  }
+
+  @keyframes cell-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 

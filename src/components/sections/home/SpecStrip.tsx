@@ -8,8 +8,9 @@ import type { Locale } from "@/types";
 
 // Spec strip under the hero (P4-3, D-033, SPEC §3.3): specialty, role, core stack, and status with
 // the time in Gaza. A definition list: each cell's label is a <dt>, its content the <dd>.
-// The grid is one column below 560px (P4-3 acceptance), then auto-fits 250px cells as in the
-// design; 1px gaps over the line colour draw the rules between cells.
+// Grid: one column below 560px (P4-3 acceptance), two from 560px, four from 1024px. The design's
+// auto-fit 250px grid left the fourth cell alone next to an empty block between about 816 and
+// 1066px (A7 review). 1px gaps over the line colour draw the rules between cells.
 
 const STACK = ["1", "2", "3", "4"] as const;
 
@@ -41,7 +42,7 @@ function Cell({
     <div
       className={clsx(
         "group relative flex min-h-44 flex-col gap-3.5 bg-paper px-6 pt-[26px] pb-6",
-        "animate-fade-up motion-reduce:animate-none",
+        "animate-cell-in motion-reduce:animate-none",
         "hover:bg-paper-raised motion-safe:transition-colors motion-safe:duration-[400ms]",
         "after:absolute after:inset-x-0 after:top-0 after:h-[3px] after:scale-x-0 after:bg-accent after:content-['']",
         "hover:after:scale-x-100 motion-safe:after:transition-transform motion-safe:after:duration-[600ms] motion-safe:after:ease-sweep",
@@ -56,7 +57,7 @@ function Cell({
         </span>
         <span
           aria-hidden="true"
-          className="inline-flex size-11 items-center justify-center rounded-[14px] border border-line text-ink group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent motion-safe:transition-[rotate,scale,background-color,color] motion-safe:duration-500 motion-safe:ease-pop motion-safe:group-hover:-rotate-8 motion-safe:group-hover:scale-108"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-[14px] border border-line text-ink group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent motion-safe:[transition:rotate_0.5s_var(--ease-pop),scale_0.5s_var(--ease-pop),background-color_0.3s,color_0.3s,border-color_0.3s] motion-safe:group-hover:-rotate-8 motion-safe:group-hover:scale-108"
         >
           {icon}
         </span>
@@ -75,7 +76,7 @@ export async function SpecStrip({ locale }: { locale: Locale }) {
   return (
     <dl
       data-spec-strip
-      className="grid grid-cols-1 gap-px overflow-hidden rounded-[24px] border border-line bg-line min-[560px]:grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))]"
+      className="grid grid-cols-1 gap-px overflow-hidden rounded-[24px] border border-line bg-line min-[560px]:grid-cols-2 min-[1024px]:grid-cols-4"
     >
       <Cell
         index={t("specialty.index")}
@@ -106,7 +107,8 @@ export async function SpecStrip({ locale }: { locale: Locale }) {
         icon={<LayersIcon className="size-5" />}
         delay={DELAYS[2]}
       >
-        <ul className="flex flex-wrap gap-1.5">
+        {/* As in the design: the stack reads left to right, aligned to the line end in Arabic. */}
+        <ul dir="ltr" className={clsx("flex flex-wrap gap-1.5", locale === "ar" && "justify-end")}>
           {STACK.map((key) => (
             <li key={key}>
               <Tag variant="chip">{t(`stack.items.${key}`)}</Tag>
