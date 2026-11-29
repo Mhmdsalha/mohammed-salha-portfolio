@@ -613,6 +613,30 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - **Other:** no serious or critical axe issues in the header and the open sheet at 1280 and 360px; no animation under reduced motion; no sideways scroll at 360px.
   - The hero's CV test is now scoped to `main`, since the header has a CV link too.
 
+## D-033 Spec strip and Gaza clock (P4-3) — Accepted (2026-11-28)
+
+- **Strip** (`src/components/sections/home/SpecStrip.tsx`, server component, SPEC §3.3), under the hero on the preview route. Four cells:
+  - 01 specialty;
+  - 02 role (the Latin title is isolated with `<bdi>`, R15);
+  - 03 core stack (four `Tag` chips);
+  - 04 status, with a pulsing dot, the location and the time in Gaza.
+  - Copy is `home.spec`.
+- **Semantics:** a definition list. Each cell has only a `<dt>` (the mono "01 / label", with the icon inside it, `aria-hidden`) and a `<dd>`. The first version wrapped the `<dt>` in a flex row and drew the bar as an extra element, and axe flagged both (`definition-list`, `dlitem`). The accent bar is the cell's `::after`, as in the design's CSS.
+- **Grid:** one column **below 560px**, as the acceptance asks. From 560px it uses the design's `repeat(auto-fit, minmax(min(100%, 250px), 1fr))`, which gives 2 columns at 560–768px and 4 at 1280px. The design's grid alone would give two columns at 559px. Cells are separated by 1px gaps over the line colour, inside a 24px rounded frame.
+- **Motion:** the cells fade up after the hero (delays 1.2–1.5s). On hover, the background lightens, the accent bar sweeps in from the start side, and the icon fills with the accent colour, tilts −8° and scales up 108%. Movement exists only under `motion-safe:`, and reduced motion stops the entrance and the dot.
+- **Gaza clock** (`GazaClock.tsx`, client component):
+  - The server and the first client render both show `--:--`, so hydration always matches (SPEC V-5, R1). There is no `suppressHydrationWarning`, so a mismatch would show.
+  - After mount it shows `HH:MM`, 24-hour, in `Asia/Gaza` (summer time included), and refreshes every 30s (`DURATION.clockTick`).
+  - A visually hidden label ("Current time in Gaza") precedes it. Its ticks are not announced.
+- **Tests:**
+  - `tests/unit/gaza-clock.test.ts`: winter UTC+2, summer UTC+3, and the day rollover.
+  - `e2e/spec-strip.spec.ts` (7, both directions):
+    - 4 `dt`, 4 `dd` and 4 chips;
+    - 1 column at 360 and 559px, 2 at 560 and 768px, 4 at 1280px; no sideways scroll;
+    - the server HTML has `<time …>--:--</time>`; after load it shows Gaza's current time, with no hydration or page errors in the console;
+    - no serious axe issues; nothing animates under reduced motion.
+  - Screenshots in both languages at 1280 and 360px, plus the hover state, match the design.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).

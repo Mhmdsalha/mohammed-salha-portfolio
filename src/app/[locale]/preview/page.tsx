@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
 import { Hero } from "@/components/sections/home/Hero";
+import { SpecStrip } from "@/components/sections/home/SpecStrip";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import type { Locale } from "@/types";
 
@@ -26,6 +27,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ locale
       <main id="main" tabIndex={-1} className="outline-none">
         <div className="mx-auto max-w-page px-gutter">
           <Hero locale={locale} />
+          <SpecStrip locale={locale} />
         </div>
       </main>
     </div>
