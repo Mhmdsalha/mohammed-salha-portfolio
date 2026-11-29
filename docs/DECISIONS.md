@@ -613,10 +613,46 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - **Other:** no serious or critical axe issues in the header and the open sheet at 1280 and 360px; no animation under reduced motion; no sideways scroll at 360px.
   - The hero's CV test is now scoped to `main`, since the header has a CV link too.
 
+## D-033 Spec strip and Gaza clock (P4-3) — Accepted (2026-11-29)
+
+- **Strip** (`src/components/sections/home/SpecStrip.tsx`, server component, SPEC §3.3), under the hero on the preview route. Four cells:
+  - 01 specialty;
+  - 02 role (the Latin title is isolated with `<bdi>`, R15);
+  - 03 core stack (four `Tag` chips);
+  - 04 status, with a pulsing dot, the location and the time in Gaza.
+  - Copy is `home.spec`. Padding, gap, the 176px minimum height, the label, the icon box, value, detail, chips, dot, the 24px frame and the 1px line gaps match `Main.dc.html` at 1280, 768 and 360px in both directions (A7 review).
+- **Semantics:** a definition list. Each cell holds only a `<dt>` (the mono "01 / label", with the icon inside it, `aria-hidden`; screen readers hear just the label) and a `<dd>`. The accent bar is the cell's `::after`, as in the design's CSS.
+  - The first version wrapped the `<dt>` in a flex row and drew the bar as an extra element; axe flagged both (`definition-list`, `dlitem`).
+- **Grid (deviation):** one column below 560px (the acceptance), two from 560px, four from 1024px.
+  - The design's `repeat(auto-fit, minmax(min(100%, 250px), 1fr))` gives two columns at 559px. Between about 816 and 1066px it also gives three columns with the fourth cell alone next to an empty line-coloured block, for example on an iPad in landscape (A7 review).
+  - At 1024px each cell is 240px, slightly under the design's 250px minimum; only the role title wraps.
+- **Stack chips:** they read left to right in both languages and align to the line end in Arabic, as in the design (`dir="ltr"` with `justify-content: flex-end`). The first version mirrored their order (A7 review).
+- **Motion:**
+  - The cells rise 24px and fade in after the hero (delays 1.2–1.5s), using a new `animate-cell-in` that matches the design's `cellin`. `fade-up` moves 18px.
+  - On hover, the background lightens and the accent bar sweeps in from the start side. The icon fills with the accent colour, tilts −8° and scales up 108%, moving over 0.5s on the "pop" easing and changing colour over 0.3s, as in the design.
+  - The design's `.ico` easing is `(.3,1.4,.5,1)`; the token is SPEC's `(.3,1.3,.5,1)`.
+  - Movement exists only under `motion-safe:`; reduced motion stops the entrance, the dot and the hover movement.
+- **Gaza clock:** `GazaClock.tsx` is the client component; the helpers live in `src/lib/gaza-time.ts`, a plain module, so a server component or test can import them.
+  - **Hydration:** the server and the first client render show only a decorative `--:--`, so hydration always matches (SPEC V-5, R1). There is no `suppressHydrationWarning`, so a mismatch would show; the reviewer checked that React's detection fires when a mismatch is injected.
+  - **Format:** after mount it shows `HH:MM`, 24-hour, in `Asia/Gaza`. Gaza's summer time changes on its own dates (2026-03-28 and 10-24), not Jerusalem's.
+  - **Updates:** they land on each minute boundary, not every 30s from an arbitrary start, so the minute is never late. The clock resyncs when the tab becomes visible, since background tabs throttle timers.
+  - **Markup:** `<time dateTime>` is rendered only with a real value. The placeholder is `aria-hidden`, so screen readers hear "Current time in Gaza" and the time only once it is known; ticks are not announced (A7 review).
+- **Tests:**
+  - `tests/unit/gaza-clock.test.ts`: winter UTC+2, summer UTC+3, the day rollover, and **2026-03-27 and 10-24, when Gaza and Jerusalem differ**. The A7 review showed that on a machine set to Israel's time zone the first tests passed even without `timeZone`. Plus the minute-boundary wait.
+  - `e2e/spec-strip.spec.ts` (9, both directions):
+    - 4 `dt`, 4 `dd` and 4 chips;
+    - 1 column at 320, 359 and 559px, 2 at 560, 768, 900 and 1023px, 4 at 1024 and 1280px; the strip never overflows;
+    - chips read left to right;
+    - the clock test runs **in a Los Angeles browser time zone**: the server HTML has the hidden placeholder and no `<time>`; after load it shows Gaza's current time with a matching `dateTime`; no hydration or page errors;
+    - no serious axe issues;
+    - under reduced motion nothing animates, and hovering applies no rotate or scale.
+  - Screenshots in both languages at 1024, 1280 and 360px, plus the hover state, match the design.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
 - Report the Windows `next-font-manifest.json` path bug upstream, or measure on Linux only (D-023).
 - Content-Security-Policy and security headers in `next.config.ts` (A1).
 - Slug redirects table if slugs ever change after publish (R9 alternative).
+- The English header overflows by 12px at 320px wide (below the 360–1920px range in PLAN), from P4-1's controls; tighten the logo or gaps if 320px becomes a target (A7 review of P4-3).
 - Watch Vercel ISR writes; if random project slugs ever drive them up, add a firewall or rate-limit rule (D-029).
