@@ -648,6 +648,53 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
     - under reduced motion nothing animates, and hovering applies no rotate or scale.
   - Screenshots in both languages at 1024, 1280 and 360px, plus the hover state, match the design.
 
+## D-034 Featured carousel (P4-4) — Accepted (2026-11-29)
+
+- **Data:** `getFeatured()`, the published featured projects in `featured_order` (D-028). It is cached under the `projects` tag (D-029), so a dashboard change shows at once. Nothing is rendered when no project is featured; with one there are no tabs or controls.
+- **Structure:**
+  - `FeaturedSection` (server) builds the tabs and renders each slide (`FeaturedSlide`, server) as a panel. All slides' text and images are rendered on the server, and no message file reaches the browser.
+  - `FeaturedCarousel` (client) only decides which panel is shown.
+  - Inactive panels are `hidden`, so a crawler or a visitor without JavaScript still gets every project in the HTML, with the first one shown.
+- **Slide** (SPEC §3.5):
+  - A dark "browser" frame with the live URL's host and the screenshot (`thumbnail_url`, lazy except the first; without one, the title outlined on the dark well).
+  - Beside it: the label pill (accent, from `label`), the kind pill (from `category`), title, description, up to three highlights, the stack line (`tags`), "Case study" (the project page) and "Live preview" (or "Code on GitHub" when there is no live URL). The external link opens a new tab, which screen readers are told.
+  - **Highlights are empty** in the database until the dashboard can edit them (D5-2), so the list only appears when there are some.
+  - **Short tab names:** there is no field for them yet (D5-2). The part of the title before a spaced dash stands in ("أرزاق - منصة عمل حر" → "أرزاق").
+- **Accessibility, WAI-ARIA tabs (V-3):**
+  - a tablist with a name;
+  - tabs with `aria-selected` and `aria-controls`;
+  - panels with `role="tabpanel"` and `aria-labelledby`;
+  - roving `tabindex` (only the selected tab is in the Tab order).
+  - Keys: the arrows (mirrored: Left goes forward in Arabic), Home and End move focus and selection, wrapping at the ends.
+  - A visually hidden live region announces "Project 2 of 4" after a manual change. It is silent while autoplay runs.
+- **Autoplay (6.5 s, V-6):**
+  - The active tab's progress bar (`animate-progress`, scaling from the start side) runs 6.5 s, and its `animationend` shows the next slide, so the bar and the change can never drift apart.
+  - **It pauses on:** hover or focus anywhere in the section (the controls in the header included), a hidden tab (`visibilitychange`), and the pause button (`aria-pressed`, WCAG 2.2.2). Paused means the bar's `animation-play-state` is paused too.
+  - **Under reduced motion there is no autoplay at all (R13):** no pause button, a static full bar, and no slide animation.
+- **Controls:**
+  - the counter "01 / 03" (decorative, `aria-hidden`; the live region speaks);
+  - pause/play;
+  - previous and next (52px round buttons). Their arrows follow the reading direction: next points left in Arabic.
+  - **Deviation:** the design's next button comes first, with a right-pointing arrow.
+- **Swipe:** a horizontal swipe of at least 50px, more horizontal than vertical (`touch-action: pan-y` keeps vertical scrolling), moves toward the line start for the next slide: rightward in Arabic, leftward in English.
+- **Motion:**
+  - On each change the frame reveals from the start side (`vis-in`, a clip-path) and the copy slides in from the inline end, one line after another (`slide-in`, 48px).
+  - Both read per-direction variables, so English mirrors Arabic.
+  - The section clips horizontal overflow (`overflow-x: clip` with an 8px clip margin for focus rings). The copy's entrance would otherwise add 32px of scrollable width in Arabic for 0.8 s; a 360px test that samples during the entrance found it.
+- **Mock data:** three mock projects are now featured, so the carousel can be built and tested without a database.
+- **Tests:**
+  - `tests/unit/featured.test.ts`: the short names, host and two-digit helpers.
+  - `e2e/featured.spec.ts` (13, both directions):
+    - the full tabs wiring, with all slides in the HTML and one visible;
+    - arrows, Home and End, with wrapping and roving tabindex;
+    - the next and previous buttons, the counter and the announcement;
+    - autoplay advancing, and pausing on hover (with the bar paused), focus, a hidden tab and the pause button;
+    - swipe in each direction;
+    - no overflow at 360px during the entrance, and no serious axe issues;
+    - under reduced motion: no autoplay, no pause button, and no animation.
+  - The suite passed twice more in a row (26/26), because it is timing-sensitive. Each test starts from the first slide, since a slow load can let autoplay move first.
+  - The header tests now target `[data-site-header]`: `SectionHeader` renders a `<header>` too.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).

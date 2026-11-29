@@ -118,6 +118,7 @@
       "caseStudy": "Case study",
       "live": "Live preview",
       "source": "Code on GitHub",
+      "newTab": "(opens in a new tab)",
       "screenshotAlt": "Screenshot of {name}"
     },
     "archive": {

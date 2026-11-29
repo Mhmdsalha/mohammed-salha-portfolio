@@ -1,7 +1,8 @@
 import { Project } from "@/types";
 
 // Local development only, when no Supabase env is set (src/lib/projects.ts). Never used when the
-// database is configured, and never in production (D-028, D-029).
+// database is configured, and never in production (D-028, D-029). Three are featured, so the
+// carousel (P4-4) can be built and tested without a database.
 const now = "2026-11-23T00:00:00.000Z";
 
 export const mockProjects: Project[] = [
@@ -44,12 +45,12 @@ export const mockProjects: Project[] = [
     images: [],
     live_url: "https://arzaq-ps.vercel.app/",
     github_url: "https://github.com/Mhmdsalha/arzaq",
-    featured: false,
+    featured: true,
     order_num: 5,
     created_at: now,
     updated_at: now,
     label: "training",
-    featured_order: null,
+    featured_order: 2,
     highlights_ar: [],
     highlights_en: [],
     published: true
@@ -68,12 +69,12 @@ export const mockProjects: Project[] = [
     images: [],
     live_url: "https://saree3pos.vercel.app/",
     github_url: "https://github.com/Mhmdsalha/saree3-pos-project",
-    featured: false,
+    featured: true,
     order_num: 6,
     created_at: now,
     updated_at: now,
     label: "training",
-    featured_order: null,
+    featured_order: 3,
     highlights_ar: [],
     highlights_en: [],
     published: true

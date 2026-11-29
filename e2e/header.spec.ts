@@ -39,7 +39,7 @@ for (const locale of ["ar", "en"] as const) {
 
   test(`${locale}: desktop header, keyboard only, in reading order`, async ({ page }) => {
     await open(page, locale, 1280);
-    const header = page.locator("header");
+    const header = page.locator("[data-site-header]");
     const nav = header.getByRole("navigation");
     await expect(nav.getByRole("link")).toHaveCount(4);
     await expect(header.getByRole("button", { name: /menu|القائمة/i })).toBeHidden();
@@ -60,7 +60,7 @@ for (const locale of ["ar", "en"] as const) {
     // The exact reading order: skip link, logo, the four sections, language, CV.
     const expected = await page.evaluate(() => {
       const label = (el: Element) => el.getAttribute("aria-label") ?? el.textContent?.trim() ?? "";
-      const header = document.querySelector("header")!;
+      const header = document.querySelector("[data-site-header]")!;
       const desktopNav = header.querySelector("nav")!;
       return [
         label(document.querySelector('a[href="#main"]')!),
@@ -88,7 +88,7 @@ for (const locale of ["ar", "en"] as const) {
     await open(page, locale, 1280);
     await page.waitForTimeout(1300); // let the entrance animation finish
     const box = async () =>
-      page.locator("header").evaluate((el) => el.getBoundingClientRect().toJSON());
+      page.locator("[data-site-header]").evaluate((el) => el.getBoundingClientRect().toJSON());
     const before = await box();
     const shifts = await page.evaluate(async () => {
       let total = 0;
@@ -112,7 +112,7 @@ for (const locale of ["ar", "en"] as const) {
 
   test(`${locale}: mobile sheet traps focus, closes on Esc and returns focus`, async ({ page }) => {
     await open(page, locale, 360);
-    const header = page.locator("header");
+    const header = page.locator("[data-site-header]");
     await expect(header.getByRole("navigation")).toBeHidden();
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(360);
@@ -162,13 +162,13 @@ for (const locale of ["ar", "en"] as const) {
   }) => {
     await open(page, locale, 1280);
     await page.waitForTimeout(1300);
-    const headerBefore = await page.locator("header").boundingBox();
+    const headerBefore = await page.locator("[data-site-header]").boundingBox();
     await page.keyboard.press("Tab");
     const skip = page.locator('a[href="#main"]');
     const box = (await skip.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.y).toBeGreaterThanOrEqual(0); // slid into view
-    expect(await page.locator("header").boundingBox()).toEqual(headerBefore);
+    expect(await page.locator("[data-site-header]").boundingBox()).toEqual(headerBefore);
     // Section links land below the sticky header (A7 review).
     expect(
       await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingTop)
@@ -190,7 +190,7 @@ for (const locale of ["ar", "en"] as const) {
     await page.keyboard.press("Tab"); // keyboard focus, so :focus-visible applies
     expect(await ring('button[aria-haspopup="dialog"]')).toBe("solid 2px 4px");
     // The language pill meets the 44px target in both directions (A7 review: "ع" was 38.9px).
-    const pill = (await page.locator("header a[hreflang]").first().boundingBox())!;
+    const pill = (await page.locator("[data-site-header] a[hreflang]").first().boundingBox())!;
     expect(Math.min(pill.width, pill.height)).toBeGreaterThanOrEqual(43.9); // sub-pixel rounding
   });
 
@@ -205,7 +205,9 @@ for (const locale of ["ar", "en"] as const) {
     const scrolled = await page.evaluate(() => window.scrollY);
     await tapInPlace(page, 'button[aria-haspopup="dialog"]');
     await expect(page.locator("dialog[data-menu-sheet]")).toBeVisible();
-    const top = await page.locator("header").evaluate((el) => el.getBoundingClientRect().top);
+    const top = await page
+      .locator("[data-site-header]")
+      .evaluate((el) => el.getBoundingClientRect().top);
     expect(top).toBe(0);
     // The page stays where it was (A7 review: the first fix jumped it back to the top)…
     expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
@@ -238,7 +240,7 @@ for (const locale of ["ar", "en"] as const) {
       await open(page, locale, width);
       if (width === 360) await page.locator('button[aria-haspopup="dialog"]').click();
       const results = await new AxeBuilder({ page })
-        .include(width === 360 ? "dialog[data-menu-sheet]" : "header")
+        .include(width === 360 ? "dialog[data-menu-sheet]" : "[data-site-header]")
         .analyze();
       const serious = results.violations.filter((v) =>
         ["serious", "critical"].includes(v.impact ?? "")
@@ -255,7 +257,7 @@ test("reduced motion: the header and its rule do not animate", async ({ page }) 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "ar", 1280);
   const names = await page
-    .locator("header, header *")
+    .locator("[data-site-header], [data-site-header] *")
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
   expect(names.every((name) => name === "none")).toBe(true);
 });

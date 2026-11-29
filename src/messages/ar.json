@@ -118,6 +118,7 @@
       "caseStudy": "دراسة الحالة",
       "live": "معاينة مباشرة",
       "source": "الكود على GitHub",
+      "newTab": "(يفتح في نافذة جديدة)",
       "screenshotAlt": "لقطة شاشة لمشروع {name}"
     },
     "archive": {
