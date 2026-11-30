@@ -1,0 +1,23 @@
+// Small helpers for the featured carousel (P4-4, D-034). Plain functions, unit-tested.
+
+/**
+ * The short name for a carousel tab: the part of the title before a spaced dash, e.g.
+ * "أرزاق - منصة عمل حر" -> "أرزاق". The design uses separate short names; until the dashboard has
+ * a field for them (D5-2), the title's first part stands in.
+ */
+export function shortTitle(title: string): string {
+  return title.split(/\s+[-–—]\s+/)[0]!.trim();
+}
+
+/** The host of a project's live URL for the browser-frame bar, e.g. "arzaq-ps.vercel.app". */
+export function displayHost(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).host.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+/** "01" for index 0: the two-digit numbers on tabs and the counter. */
+export const twoDigits = (n: number) => String(n).padStart(2, "0");

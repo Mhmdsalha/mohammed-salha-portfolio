@@ -110,6 +110,8 @@
       "title": "المشاريع",
       "outlined": "الرئيسية",
       "tablistLabel": "المشاريع الرئيسية",
+      "carouselRole": "عرض شرائح",
+      "slideRole": "شريحة",
       "counterLabel": "المشروع {current} من {total}",
       "previous": "المشروع السابق",
       "next": "المشروع التالي",
@@ -118,6 +120,7 @@
       "caseStudy": "دراسة الحالة",
       "live": "معاينة مباشرة",
       "source": "الكود على GitHub",
+      "newTab": "(يفتح في نافذة جديدة)",
       "screenshotAlt": "لقطة شاشة لمشروع {name}"
     },
     "archive": {

@@ -110,6 +110,8 @@
       "title": "Featured",
       "outlined": "projects",
       "tablistLabel": "Featured projects",
+      "carouselRole": "carousel",
+      "slideRole": "slide",
       "counterLabel": "Project {current} of {total}",
       "previous": "Previous project",
       "next": "Next project",
@@ -118,6 +120,7 @@
       "caseStudy": "Case study",
       "live": "Live preview",
       "source": "Code on GitHub",
+      "newTab": "(opens in a new tab)",
       "screenshotAlt": "Screenshot of {name}"
     },
     "archive": {

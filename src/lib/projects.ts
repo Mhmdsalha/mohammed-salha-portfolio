@@ -147,7 +147,9 @@ export async function getProjects(): Promise<Project[]> {
 export async function getFeatured(): Promise<Project[]> {
   if (!hasSupabaseEnv()) {
     return withoutDatabase("featured projects", () =>
-      mockProjects.filter((project) => isPublic(project) && project.featured)
+      mockProjects
+        .filter((project) => isPublic(project) && project.featured)
+        .sort((a, b) => (a.featured_order ?? Infinity) - (b.featured_order ?? Infinity))
     );
   }
   return readFeatured();

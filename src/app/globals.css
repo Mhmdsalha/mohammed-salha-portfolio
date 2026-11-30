@@ -95,6 +95,11 @@
   --animate-fade-up: fade-up 0.9s var(--ease-reveal) both;
   /* Spec strip cells (P4-3): the design's `cellin` rises 24px, more than fade-up's 18px. */
   --animate-cell-in: cell-in 0.9s var(--ease-reveal) both;
+  /* Featured carousel (P4-4). slide-in and vis-in read --slide-from / --clip-from, which the
+     panel sets per direction, so they enter from the inline end in Arabic and in English. */
+  --animate-progress: progress 6.5s linear both;
+  --animate-slide-in: slide-in 0.8s var(--ease-reveal) both;
+  --animate-vis-in: vis-in 1s var(--ease-sweep) both;
   --animate-rule-draw: rule-draw 1.2s var(--ease-sweep) both;
   --animate-marquee: marquee 30s linear infinite;
   /* Hero (P4-2) */
@@ -158,6 +163,37 @@
     }
     to {
       transform: translateY(0);
+    }
+  }
+
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      translate: var(--slide-from, -48px) 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes vis-in {
+    from {
+      opacity: 0;
+      clip-path: var(--clip-from, inset(0 0 0 100%));
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
     }
   }
 
