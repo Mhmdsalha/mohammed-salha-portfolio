@@ -16,6 +16,28 @@ async function open(page: Page, locale: "ar" | "en", width: number) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/**
+ * Waits until the entrance animations inside `selector` have finished: axe measures colour
+ * contrast on what is painted, and text half-way through a fade-in fails it (flaky otherwise).
+ * Endless loops, scroll-driven reveals and the carousel's progress bar are left out.
+ */
+const settled = (page: Page, selector: string) =>
+  page.waitForFunction(
+    (sel) =>
+      document
+        .querySelector(sel)!
+        .getAnimations({ subtree: true })
+        .every(
+          (a) =>
+            a.playState !== "running" ||
+            // Not entrances: endless loops (the status dot), scroll-driven reveals, the bar.
+            a.effect?.getComputedTiming().iterations === Infinity ||
+            a.timeline !== document.timeline ||
+            (a as CSSAnimation).animationName === "progress"
+        ),
+    selector
+  );
+
 /** How many distinct column positions the strip's cells sit in. */
 const columns = (page: Page) =>
   page
@@ -106,6 +128,7 @@ for (const locale of ["ar", "en"] as const) {
 
   test(`${locale}: no serious accessibility issues in the strip`, async ({ page }) => {
     await open(page, locale, 1280);
+    await settled(page, "[data-spec-strip]");
     const results = await new AxeBuilder({ page }).include("[data-spec-strip]").analyze();
     const serious = results.violations.filter((v) =>
       ["serious", "critical"].includes(v.impact ?? "")

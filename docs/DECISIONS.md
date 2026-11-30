@@ -648,52 +648,72 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
     - under reduced motion nothing animates, and hovering applies no rotate or scale.
   - Screenshots in both languages at 1024, 1280 and 360px, plus the hover state, match the design.
 
-## D-034 Featured carousel (P4-4) — Accepted (2026-11-29)
+## D-034 Featured carousel (P4-4) — Accepted (2026-11-30)
 
-- **Data:** `getFeatured()`, the published featured projects in `featured_order` (D-028). It is cached under the `projects` tag (D-029), so a dashboard change shows at once. Nothing is rendered when no project is featured; with one there are no tabs or controls.
+- **Data:** `getFeatured()`, the published featured projects in `featured_order` (D-028). It is cached under the `projects` tag (D-029), so a dashboard change shows at once. The mock path sorts by `featured_order` as well. Nothing is rendered when no project is featured; with one there are no tabs or controls.
 - **Structure:**
   - `FeaturedSection` (server) builds the tabs and renders each slide (`FeaturedSlide`, server) as a panel. All slides' text and images are rendered on the server, and no message file reaches the browser.
   - `FeaturedCarousel` (client) only decides which panel is shown.
-  - Inactive panels are `hidden`, so a crawler or a visitor without JavaScript still gets every project in the HTML, with the first one shown.
+  - Every slide is in the HTML (crawlers, no JavaScript), with the first one visible.
 - **Slide** (SPEC §3.5):
   - A dark "browser" frame with the live URL's host and the screenshot (`thumbnail_url`, lazy except the first; without one, the title outlined on the dark well).
   - Beside it: the label pill (accent, from `label`), the kind pill (from `category`), title, description, up to three highlights, the stack line (`tags`), "Case study" (the project page) and "Live preview" (or "Code on GitHub" when there is no live URL). The external link opens a new tab, which screen readers are told.
   - **Highlights are empty** in the database until the dashboard can edit them (D5-2), so the list only appears when there are some.
   - **Short tab names:** there is no field for them yet (D5-2). The part of the title before a spaced dash stands in ("أرزاق - منصة عمل حر" → "أرزاق").
-- **Accessibility, WAI-ARIA tabs (V-3):**
+- **One height for all slides (A7 review):**
+  - Every slide sits in the same grid cell; the others are `visibility: hidden`, so they are hidden from assistive tech and the Tab order but still size the cell.
+  - The section therefore keeps the tallest slide's height, and autoplay never moves the content below it. The first version changed height on every slide (at 360px in Arabic: 1253 → 1150px), which would have been a layout shift every 6.5s once P4-5 sits below.
+  - The cost: every slide's screenshot is in the layout from the start, so the browser may load all of them, not only the first.
+- **APG tabbed carousel** (V-3). The section has `aria-roledescription` "carousel" ("عرض شرائح"), and each panel "slide" ("شريحة"), plus:
   - a tablist with a name;
   - tabs with `aria-selected` and `aria-controls`;
   - panels with `role="tabpanel"` and `aria-labelledby`;
-  - roving `tabindex` (only the selected tab is in the Tab order).
-  - Keys: the arrows (mirrored: Left goes forward in Arabic), Home and End move focus and selection, wrapping at the ends.
-  - A visually hidden live region announces "Project 2 of 4" after a manual change. It is silent while autoplay runs.
-- **Autoplay (6.5 s, V-6):**
-  - The active tab's progress bar (`animate-progress`, scaling from the start side) runs 6.5 s, and its `animationend` shows the next slide, so the bar and the change can never drift apart.
-  - **It pauses on:** hover or focus anywhere in the section (the controls in the header included), a hidden tab (`visibilitychange`), and the pause button (`aria-pressed`, WCAG 2.2.2). Paused means the bar's `animation-play-state` is paused too.
-  - **Under reduced motion there is no autoplay at all (R13):** no pause button, a static full bar, and no slide animation.
+  - roving `tabindex`;
+  - the arrows (mirrored: Left goes forward in Arabic), Home and End move focus and selection, wrapping at the ends.
+  - A visually hidden polite live region announces "Project 2 of 4" only after the buttons or a swipe. Tabs announce themselves, so a keyboard change is never announced twice.
+- **Autoplay (6.5 s, V-6):** the active tab's progress bar (`animate-progress`, scaling from the start side) runs 6.5s, and its `animationend` shows the next slide, so the bar and the change can never drift apart. Following APG:
+  - **Pauses while it lasts:** a real mouse resting on the section (pointer events, `pointerType === "mouse"`), and a hidden tab (`visibilitychange`).
+  - **Stops until Play:**
+    - keyboard or mouse focus entering the section from outside;
+    - a swipe;
+    - the pause button (`aria-pressed`, WCAG 2.2.2).
+  - **Play resumes it even with focus or the mouse still on the button.**
+  - **A7 review, blocker:** in the first version Play could never resume, because hover and focus also paused it, and the person pressing Play is always hovering or focused on it. Touch also left a "hover" stuck on after a tap.
+  - **Reduced motion: it never runs (R13).** The pause button is hidden and the bar is a static full bar, both by CSS. The button and bar are server-rendered (the bar paused at 0), so nothing pops in or snaps after hydration.
 - **Controls:**
-  - the counter "01 / 03" (decorative, `aria-hidden`; the live region speaks);
+  - the counter "01 / 03" (decorative, `aria-hidden`);
   - pause/play;
   - previous and next (52px round buttons). Their arrows follow the reading direction: next points left in Arabic.
   - **Deviation:** the design's next button comes first, with a right-pointing arrow.
-- **Swipe:** a horizontal swipe of at least 50px, more horizontal than vertical (`touch-action: pan-y` keeps vertical scrolling), moves toward the line start for the next slide: rightward in Arabic, leftward in English.
+- **Swipe: touch and pen only.**
+  - A horizontal swipe of at least 50px, more horizontal than vertical (`touch-action: pan-y` keeps vertical scrolling), moves toward the line start for the next slide: rightward in Arabic, leftward in English.
+  - `pointercancel` resets it.
+  - A mouse drag is a text selection and changes nothing. The first version took a mouse drag for a swipe (A7 review).
 - **Motion:**
   - On each change the frame reveals from the start side (`vis-in`, a clip-path) and the copy slides in from the inline end, one line after another (`slide-in`, 48px).
   - Both read per-direction variables, so English mirrors Arabic.
-  - The section clips horizontal overflow (`overflow-x: clip` with an 8px clip margin for focus rings). The copy's entrance would otherwise add 32px of scrollable width in Arabic for 0.8 s; a 360px test that samples during the entrance found it.
+- **Overflow:**
+  - The section clips on both axes, with `overflow-clip-margin: 8px`. Without the clip, the copy's entrance would add 32px of scrollable width in Arabic for 0.8s.
+  - The clip margin only works when both axes clip. The first version clipped only `overflow-x`, which cut off the focus ring of the edge tabs and buttons (A7 review).
 - **Mock data:** three mock projects are now featured, so the carousel can be built and tested without a database.
 - **Tests:**
   - `tests/unit/featured.test.ts`: the short names, host and two-digit helpers.
-  - `e2e/featured.spec.ts` (13, both directions):
-    - the full tabs wiring, with all slides in the HTML and one visible;
-    - arrows, Home and End, with wrapping and roving tabindex;
-    - the next and previous buttons, the counter and the announcement;
-    - autoplay advancing, and pausing on hover (with the bar paused), focus, a hidden tab and the pause button;
-    - swipe in each direction;
-    - no overflow at 360px during the entrance, and no serious axe issues;
-    - under reduced motion: no autoplay, no pause button, and no animation.
-  - The suite passed twice more in a row (26/26), because it is timing-sensitive. Each test starts from the first slide, since a slow load can let autoplay move first.
-  - The header tests now target `[data-site-header]`: `SectionHeader` renders a `<header>` too.
+  - `e2e/featured.spec.ts` (25, both directions). Pauses and resumes are checked by watching the slides change or not, over a full 6.5s:
+    - the full tabbed-carousel wiring (role descriptions, `visibility`);
+    - keys and roving tabindex;
+    - the buttons, with exactly one announcement;
+    - autoplay advancing; the mouse pausing it until it leaves;
+    - focus stopping it, and Play resuming it with focus still on the button (the review's blocker), then Pause stopping it again;
+    - a hidden tab pausing it;
+    - a mouse drag selecting text without changing the slide;
+    - the height staying the same across slides at 360px;
+    - the edge tab's focus-ring pixel being the accent colour, not the paper colour (it fails with the first version's CSS);
+    - no overflow during the entrance at 360px, and axe;
+    - **on a touch phone:** a real touch swipe in each direction (through the DevTools protocol), and a tap on the slide text not freezing autoplay;
+    - under reduced motion: no autoplay, the button hidden, no animation.
+  - The suite passed twice in a row (50/50); the timing-sensitive tests were repeated alone.
+  - The axe tests here and in `spec-strip.spec.ts` now wait until the entrance animations finish. The strip's test was flaky: text mid-fade sometimes failed `color-contrast`.
+  - The header tests target `[data-site-header]`, since `SectionHeader` renders a `<header>` too.
 
 ## Backlog (not in scope until A0 schedules it)
 

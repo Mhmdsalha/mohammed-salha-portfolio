@@ -7,15 +7,22 @@ import { ArrowIcon } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
-// Featured carousel (P4-4, D-034, SPEC §3.5, V-3, V-6). The slides are server-rendered panels; this
-// component only decides which one is shown.
-//  * WAI-ARIA tabs: a tablist of tabs, each controlling a tabpanel; roving tabindex; arrow keys
-//    (mirrored in Arabic), Home and End move and select.
-//  * Autoplay: the active tab's progress bar runs 6.5 s, and its animationend moves to the next
-//    slide, so the bar and the change can never drift apart. It pauses on hover or focus anywhere
-//    in the section (controls included), in a hidden tab, and with the pause button (WCAG 2.2.2). Under reduced motion
-//    there is no autoplay at all (R13).
-//  * Swipe left or right changes the slide, following the reading direction.
+// Featured carousel (P4-4, D-034, SPEC §3.5, V-3, V-6), following the WAI-ARIA APG "tabbed
+// carousel". The slides are server-rendered panels; this component only decides which is shown.
+//  * Tabs: a tablist whose tabs control the slides; roving tabindex; arrow keys (mirrored in
+//    Arabic), Home and End move and select. The section is a "carousel", each panel a "slide".
+//  * Autoplay: the active tab's progress bar runs 6.5 s, and its animationend shows the next slide,
+//    so the bar and the change cannot drift apart.
+//    - A mouse over the section pauses it while it stays there.
+//    - A hidden browser tab pauses it.
+//    - Any interaction stops it until the user presses Play (APG): keyboard or mouse focus entering
+//      the section, a swipe, the pause button. Pressing Play resumes it even with focus or the
+//      mouse still inside (A7 review: the first version could not be resumed).
+//    - Under reduced motion it never runs (R13).
+//  * Touch swipes (not mouse drags, which select text) change the slide along the reading
+//    direction.
+//  * All slides share one grid cell, so the section keeps the tallest slide's height and never
+//    moves the content below it when the slide changes (A7 review).
 
 type Tab = { num: string; short: string };
 
@@ -25,6 +32,8 @@ type FeaturedCarouselProps = {
   header: { index: string; eyebrow: string; title: string; outlined: string };
   copy: {
     tablist: string;
+    carouselRole: string;
+    slideRole: string;
     previous: string;
     next: string;
     pause: string;
@@ -44,10 +53,10 @@ const roundButton = clsx(
 
 export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouselProps) {
   const [active, setActive] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  const [focusInside, setFocusInside] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [mouseOver, setMouseOver] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   const reducedMotion = usePrefersReducedMotion();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -56,13 +65,19 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
   const headingId = `${baseId}-heading`;
 
   const count = tabs.length;
-  const autoplay = count > 1 && !reducedMotion && !userPaused;
-  const running = autoplay && !hovered && !focusInside && !hidden;
+  const running = count > 1 && !reducedMotion && !stopped && !mouseOver && !tabHidden;
 
   const go = useCallback((index: number) => setActive(((index % count) + count) % count), [count]);
 
+  /** A change the user asked for with a button or a swipe: announced (tabs announce themselves). */
+  const goAnnounced = (index: number) => {
+    const next = ((index % count) + count) % count;
+    setActive(next);
+    setAnnouncement(copy.counters[next] ?? "");
+  };
+
   useEffect(() => {
-    const onVisibility = () => setHidden(document.visibilityState !== "visible");
+    const onVisibility = () => setTabHidden(document.visibilityState !== "visible");
     onVisibility();
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
@@ -98,22 +113,33 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
       >
         {tabs[active]!.num} / {tabs[count - 1]!.num}
       </span>
-      {count > 1 && !reducedMotion ? (
+      {count > 1 ? (
+        // Rendered on the server too, so it never pops in; CSS hides it under reduced motion.
         <button
           type="button"
-          onClick={() => setUserPaused((paused) => !paused)}
-          aria-label={userPaused ? copy.play : copy.pause}
-          aria-pressed={userPaused}
-          className={roundButton}
+          data-autoplay-toggle
+          // The value shown when it was pressed decides, not the latest state: focus entering the
+          // section has already stopped rotation by the time this click runs.
+          onClick={() => {
+            if (stopped) {
+              setStopped(false);
+              setMouseOver(false); // an explicit Play wins over the pointer resting here
+            } else {
+              setStopped(true);
+            }
+          }}
+          aria-label={stopped ? copy.play : copy.pause}
+          aria-pressed={stopped}
+          className={clsx(roundButton, "motion-reduce:hidden")}
         >
-          {userPaused ? <PlayIcon /> : <PauseIcon />}
+          {stopped ? <PlayIcon /> : <PauseIcon />}
         </button>
       ) : null}
       {count > 1 ? (
         <>
           <button
             type="button"
-            onClick={() => go(active - 1)}
+            onClick={() => goAnnounced(active - 1)}
             aria-label={copy.previous}
             className={roundButton}
           >
@@ -122,7 +148,7 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
           </button>
           <button
             type="button"
-            onClick={() => go(active + 1)}
+            onClick={() => goAnnounced(active + 1)}
             aria-label={copy.next}
             className={roundButton}
           >
@@ -137,20 +163,24 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
     <section
       id="featured"
       aria-labelledby={headingId}
+      aria-roledescription={copy.carouselRole}
       data-featured
-      // Hover and focus anywhere in the section pause autoplay, including the header's controls.
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocusInside(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setFocusInside(false);
-        }
+      // A real mouse resting on the section pauses it; touch has no hover (A7 review: a tap left
+      // the old mouseenter-based pause stuck on).
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setMouseOver(true);
       }}
-      // clip, not hidden: the slide's entrance starts 48px past the inline end, which in Arabic
-      // would add scrollable width for 0.8 s; clip creates no scroll container, and the margin
-      // keeps focus rings at the edges visible.
-      className="overflow-x-clip pt-[clamp(64px,9vw,120px)] pb-10 [overflow-clip-margin:8px]"
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setMouseOver(false);
+      }}
+      // Focus arriving from outside the section (keyboard or a click) stops rotation (APG).
+      onFocus={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setStopped(true);
+      }}
+      // clip on both axes: the slide's entrance starts 48px past the inline end, which in Arabic
+      // would add scrollable width for 0.8 s. overflow-clip-margin only works when both axes clip
+      // (A7 review), and it keeps the focus rings of edge controls visible.
+      className="overflow-clip pt-[clamp(64px,9vw,120px)] pb-10 [overflow-clip-margin:8px]"
     >
       <SectionHeader
         id={headingId}
@@ -166,8 +196,13 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
         ref={stageRef}
         data-carousel-stage
         data-running={running || undefined}
+        // Touch and pen only: a mouse drag is a text selection, not a swipe (A7 review).
         onPointerDown={(event) => {
-          swipeStart.current = { x: event.clientX, y: event.clientY };
+          swipeStart.current =
+            event.pointerType === "mouse" ? null : { x: event.clientX, y: event.clientY };
+        }}
+        onPointerCancel={() => {
+          swipeStart.current = null;
         }}
         onPointerUp={(event) => {
           const start = swipeStart.current;
@@ -178,7 +213,8 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
           if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return;
           // A swipe toward the start of the line brings the next slide in from its end.
           const towardStart = isRtl() ? dx > 0 : dx < 0;
-          go(towardStart ? active + 1 : active - 1);
+          setStopped(true);
+          goAnnounced(towardStart ? active + 1 : active - 1);
         }}
         className="touch-pan-y"
       >
@@ -223,16 +259,15 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
                   >
                     {selected ? (
                       <span
-                        // A new bar for every slide restarts the 6.5 s run.
+                        // A new bar for every slide restarts the 6.5 s run. It is the same on the
+                        // server (paused at 0) and after hydration; under reduced motion it is a
+                        // static full bar.
                         key={`bar-${active}`}
                         data-progress
                         onAnimationEnd={() => {
                           if (running) go(active + 1);
                         }}
-                        className={clsx(
-                          "block h-full bg-accent ltr:origin-left rtl:origin-right",
-                          autoplay ? "animate-progress" : "scale-x-100"
-                        )}
+                        className="block h-full animate-progress bg-accent motion-reduce:animate-none motion-reduce:scale-x-100 ltr:origin-left rtl:origin-right"
                         style={{ animationPlayState: running ? "running" : "paused" }}
                       />
                     ) : null}
@@ -243,24 +278,35 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
           </div>
         ) : null}
 
-        {/* Hidden live summary: which slide is shown, for screen readers using the buttons. */}
-        <p className="sr-only" aria-live={running ? "off" : "polite"}>
-          {copy.counters[active]}
+        {/* Announces changes made with the buttons or a swipe; tabs announce themselves. */}
+        <p className="sr-only" aria-live="polite">
+          {announcement}
         </p>
 
-        {panels.map((panel, index) => (
-          <div
-            // A new element for the shown slide replays its entrance animation.
-            key={index === active ? `shown-${active}` : index}
-            role={count > 1 ? "tabpanel" : undefined}
-            id={`${baseId}-panel-${index}`}
-            aria-labelledby={count > 1 ? `${baseId}-tab-${index}` : undefined}
-            hidden={index !== active}
-            className="rtl:[--clip-from:inset(0_0_0_100%)] ltr:[--clip-from:inset(0_100%_0_0)] rtl:[--slide-from:-48px] ltr:[--slide-from:48px]"
-          >
-            {panel}
-          </div>
-        ))}
+        <div className="grid">
+          {panels.map((panel, index) => {
+            const shown = index === active;
+            return (
+              <div
+                // A new element for the shown slide replays its entrance animation.
+                key={shown ? `shown-${active}` : index}
+                role={count > 1 ? "tabpanel" : undefined}
+                aria-roledescription={count > 1 ? copy.slideRole : undefined}
+                id={`${baseId}-panel-${index}`}
+                aria-labelledby={count > 1 ? `${baseId}-tab-${index}` : undefined}
+                data-shown={shown || undefined}
+                // Every slide sits in the same cell; the others are invisible (hidden from
+                // assistive tech and the Tab order) but still give the cell its height.
+                className={clsx(
+                  "[grid-area:1/1] rtl:[--clip-from:inset(0_0_0_100%)] ltr:[--clip-from:inset(0_100%_0_0)] rtl:[--slide-from:-48px] ltr:[--slide-from:48px]",
+                  !shown && "invisible"
+                )}
+              >
+                {panel}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

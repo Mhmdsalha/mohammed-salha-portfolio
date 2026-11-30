@@ -33,6 +33,8 @@ export async function FeaturedSection({ locale }: { locale: Locale }) {
       }}
       copy={{
         tablist: t("tablistLabel"),
+        carouselRole: t("carouselRole"),
+        slideRole: t("slideRole"),
         previous: t("previous"),
         next: t("next"),
         pause: t("pauseAutoplay"),

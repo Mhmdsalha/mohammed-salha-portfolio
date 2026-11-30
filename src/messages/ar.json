@@ -110,6 +110,8 @@
       "title": "المشاريع",
       "outlined": "الرئيسية",
       "tablistLabel": "المشاريع الرئيسية",
+      "carouselRole": "عرض شرائح",
+      "slideRole": "شريحة",
       "counterLabel": "المشروع {current} من {total}",
       "previous": "المشروع السابق",
       "next": "المشروع التالي",
