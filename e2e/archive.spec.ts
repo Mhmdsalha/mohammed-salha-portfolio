@@ -3,6 +3,7 @@
 // the mock projects (all three have a repository; the filter itself is unit-tested).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 
 const SLUGS = ["al-nakhba-real-estate", "arzaq-marketplace", "saree3-pos"];
 
@@ -94,6 +95,8 @@ for (const locale of ["ar", "en"] as const) {
       const after = (await title.boundingBox())!;
       expect(Math.round(after.x - before.x)).toBe(locale === "ar" ? -14 : 14);
       await expect(row.locator("svg")).toHaveCSS("rotate", locale === "ar" ? "45deg" : "-45deg");
+      // Mirrored in English, so the turned arrow points along the line there too (A7 review).
+      await expect(row.locator("svg")).toHaveCSS("scale", locale === "ar" ? "none" : "-1 1");
 
       await page.mouse.move(5, 5);
       await transitionsDone(page, 0);
@@ -141,16 +144,36 @@ for (const locale of ["ar", "en"] as const) {
   });
 }
 
-test("reduced motion: the row still fills, but nothing moves", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await open(page, "ar");
-  const row = rows(page).first();
-  const title = row.locator("span").nth(1);
-  const before = (await title.boundingBox())!;
-  await row.hover();
-  expect(await fillScale(page, 0)).toBe(1);
-  const after = (await title.boundingBox())!;
-  expect(after.x).toBe(before.x);
-  await expect(row.locator("svg")).toHaveCSS("rotate", "none");
-  await expect(page.locator("[data-archive] li").first()).toHaveCSS("animation-name", "none");
-});
+/** The colour painted at a point, read from a 1px screenshot. */
+async function pixel(page: Page, x: number, y: number) {
+  const png = await page.screenshot({
+    clip: { x: Math.round(x), y: Math.round(y), width: 1, height: 1 }
+  });
+  const { data } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+  return [data[0]!, data[1]!, data[2]!] as const;
+}
+
+for (const locale of ["ar", "en"] as const) {
+  test(`${locale}: reduced motion: the row still fills, visibly, but nothing moves`, async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, locale);
+    const row = rows(page).last();
+    const title = row.locator("span").nth(1);
+    const before = (await title.boundingBox())!;
+    await row.hover();
+    expect(await fillScale(page, 2)).toBe(1);
+    const after = (await title.boundingBox())!;
+    expect(after.x).toBe(before.x);
+    await expect(row.locator("svg")).toHaveCSS("rotate", "none");
+    await expect(page.locator("[data-archive] li").first()).toHaveCSS("animation-name", "none");
+
+    // The fill is painted, not hidden behind the page: a point in the row's bottom padding, at
+    // the line start, is the accent (200, 48, 42), not the paper (243, 239, 231).
+    const box = (await row.boundingBox())!;
+    const x = locale === "ar" ? box.x + box.width - 4 : box.x + 4;
+    const [r, g, b] = await pixel(page, x, box.y + box.height - 6);
+    expect(r > 150 && g < 110 && b < 110, `rgb(${r}, ${g}, ${b})`).toBe(true);
+  });
+}

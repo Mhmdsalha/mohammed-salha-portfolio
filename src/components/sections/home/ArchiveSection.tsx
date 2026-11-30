@@ -7,7 +7,7 @@ import { twoDigits } from "@/lib/featured";
 import { getProjects, getProjectTitle } from "@/lib/projects";
 import type { Locale } from "@/types";
 
-// "02 — Archive" (P4-5, D-035, SPEC §3.6): every public project, one full-width row each, linking
+// "02 — Archive" (P4-5, D-035, SPEC §4.6): every public project, one full-width row each, linking
 // to its case study. Server-rendered, no client JavaScript.
 //  * Only projects with a GitHub repository (the acceptance; also enforced by row-level security).
 //  * Row: number, title, meta (kind · first stack items), pill (short label, else short kind),
@@ -73,14 +73,14 @@ export async function ArchiveSection({ locale }: { locale: Locale }) {
                 <span
                   aria-hidden="true"
                   dir="ltr"
-                  className="hidden w-10 shrink-0 font-label text-[15px] text-accent group-hover:text-on-accent group-focus-visible:text-on-accent sm:inline"
+                  className="hidden w-10 shrink-0 font-label text-[15px] text-accent group-hover:text-on-accent group-focus-visible:text-on-accent sm:inline motion-safe:transition-colors motion-safe:duration-[450ms] motion-safe:ease-reveal"
                 >
                   {twoDigits(index + 1)}
                 </span>
-                <span className="min-w-0 flex-[999_1_280px] font-display text-[clamp(24px,3vw,40px)] leading-[1.35] font-extrabold motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-reveal motion-safe:rtl:group-hover:-translate-x-3.5 motion-safe:rtl:group-focus-visible:-translate-x-3.5 motion-safe:ltr:group-hover:translate-x-3.5 motion-safe:ltr:group-focus-visible:translate-x-3.5">
+                <span className="min-w-0 flex-[999_1_280px] [overflow-wrap:anywhere] font-display text-[clamp(24px,3vw,40px)] leading-[1.35] font-extrabold motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-reveal motion-safe:rtl:group-hover:-translate-x-3.5 motion-safe:rtl:group-focus-visible:-translate-x-3.5 motion-safe:ltr:group-hover:translate-x-3.5 motion-safe:ltr:group-focus-visible:translate-x-3.5">
                   {title}
                 </span>
-                <span className="min-w-0 basis-full text-[15px] leading-[1.7] text-ink-4 group-hover:text-on-accent group-focus-visible:text-on-accent sm:flex-[1_1_260px]">
+                <span className="min-w-0 basis-full text-[15px] leading-[1.7] text-ink-4 group-hover:text-on-accent group-focus-visible:text-on-accent sm:flex-[1_1_260px] motion-safe:transition-colors motion-safe:duration-[450ms] motion-safe:ease-reveal">
                   {kind}
                   {archiveStack(project).map((item) => (
                     <span key={item}>
@@ -91,7 +91,7 @@ export async function ArchiveSection({ locale }: { locale: Locale }) {
                 </span>
                 <span
                   data-pill
-                  className="rounded-full border border-ink px-3 py-1 text-xs font-semibold whitespace-nowrap group-hover:border-on-accent group-focus-visible:border-on-accent motion-safe:transition-colors motion-safe:duration-300"
+                  className="rounded-full border border-ink px-3 py-1 text-xs font-semibold whitespace-nowrap group-hover:border-on-accent group-focus-visible:border-on-accent motion-safe:transition-colors motion-safe:duration-[450ms] motion-safe:ease-reveal"
                 >
                   {pill}
                 </span>

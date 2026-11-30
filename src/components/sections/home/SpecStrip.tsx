@@ -6,7 +6,7 @@ import { CapIcon, CodeIcon, LayersIcon, PinIcon } from "@/components/ui/Icon";
 import { Tag } from "@/components/ui/Tag";
 import type { Locale } from "@/types";
 
-// Spec strip under the hero (P4-3, D-033, SPEC §3.3): specialty, role, core stack, and status with
+// Spec strip under the hero (P4-3, D-033, SPEC §4.3): specialty, role, core stack, and status with
 // the time in Gaza. A definition list: each cell's label is a <dt>, its content the <dd>.
 // Grid: one column below 560px (P4-3 acceptance), two from 560px, four from 1024px. The design's
 // auto-fit 250px grid left the fourth cell alone next to an empty block between about 816 and

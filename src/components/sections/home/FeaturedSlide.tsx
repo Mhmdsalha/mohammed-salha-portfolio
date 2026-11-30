@@ -6,7 +6,7 @@ import { displayHost } from "@/lib/featured";
 import { getProjectDescription, getProjectTitle } from "@/lib/projects";
 import type { Locale, Project } from "@/types";
 
-// One featured project (P4-4, D-034, SPEC §3.5): a dark "browser" frame with the project's URL and
+// One featured project (P4-4, D-034, SPEC §4.5): a dark "browser" frame with the project's URL and
 // screenshot (3 parts), and the copy (2 parts): label and kind pills, title, description,
 // highlights, the stack line and the case-study / live buttons. A server component: its text
 // and image are rendered on the server and passed to the carousel as a panel.

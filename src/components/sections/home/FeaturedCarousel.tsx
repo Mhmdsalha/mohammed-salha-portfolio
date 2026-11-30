@@ -7,7 +7,7 @@ import { ArrowIcon } from "@/components/ui/Icon";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
-// Featured carousel (P4-4, D-034, SPEC §3.5, V-3, V-6), following the WAI-ARIA APG "tabbed
+// Featured carousel (P4-4, D-034, SPEC §4.5, V-3, V-6), following the WAI-ARIA APG "tabbed
 // carousel". The slides are server-rendered panels; this component only decides which is shown.
 //  * Tabs: a tablist whose tabs control the slides; roving tabindex; arrow keys (mirrored in
 //    Arabic), Home and End move and select. The section is a "carousel", each panel a "slide".
