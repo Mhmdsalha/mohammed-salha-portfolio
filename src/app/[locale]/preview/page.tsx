@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
+import { ArchiveSection } from "@/components/sections/home/ArchiveSection";
 import { FeaturedSection } from "@/components/sections/home/FeaturedSection";
 import { Hero } from "@/components/sections/home/Hero";
 import { SpecStrip } from "@/components/sections/home/SpecStrip";
@@ -30,6 +31,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ locale
           <Hero locale={locale} />
           <SpecStrip locale={locale} />
           <FeaturedSection locale={locale} />
+          <ArchiveSection locale={locale} />
         </div>
       </main>
     </div>

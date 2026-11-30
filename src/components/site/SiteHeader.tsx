@@ -6,7 +6,7 @@ import { FOCUS_RING } from "@/components/ui/focus";
 import { type AppLocale, otherLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/seo";
 
-// Site header (P4-1, D-032, SPEC §3.1): sticky, translucent paper with a 10px blur; logo with the
+// Site header (P4-1, D-032, SPEC §4.1): sticky, translucent paper with a 10px blur; logo with the
 // accent dot; section links (from 900px up); language pill; CV button; a 1px ink rule that draws
 // in from the start side. Below 900px the links move into the MobileMenu sheet, and below 640px
 // the CV button does too, so nothing overflows at 360px.

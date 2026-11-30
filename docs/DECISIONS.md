@@ -567,7 +567,7 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
 
 ## D-032 Site header and mobile menu (P4-1) — Accepted (2026-11-28)
 
-- **Header** (`src/components/site/SiteHeader.tsx`, server component, SPEC §3.1). Measurements match `Main.dc.html` at 1280 and 360px in both directions (A7 review):
+- **Header** (`src/components/site/SiteHeader.tsx`, server component, SPEC §4.1). Measurements match `Main.dc.html` at 1280 and 360px in both directions (A7 review):
   - sticky, translucent (paper at 90% with a 10px blur, V-12), with 18px vertical padding;
   - the logo "محمد صالحة." at 21px/900 with the accent dot;
   - four section links (projects, skills, education, contact) at 15px/500 with a 28px gap. The underline sweep grows from the start side in both directions;
@@ -615,7 +615,7 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
 
 ## D-033 Spec strip and Gaza clock (P4-3) — Accepted (2026-11-29)
 
-- **Strip** (`src/components/sections/home/SpecStrip.tsx`, server component, SPEC §3.3), under the hero on the preview route. Four cells:
+- **Strip** (`src/components/sections/home/SpecStrip.tsx`, server component, SPEC §4.3), under the hero on the preview route. Four cells:
   - 01 specialty;
   - 02 role (the Latin title is isolated with `<bdi>`, R15);
   - 03 core stack (four `Tag` chips);
@@ -655,7 +655,7 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - `FeaturedSection` (server) builds the tabs and renders each slide (`FeaturedSlide`, server) as a panel. All slides' text and images are rendered on the server, and no message file reaches the browser.
   - `FeaturedCarousel` (client) only decides which panel is shown.
   - Every slide is in the HTML (crawlers, no JavaScript), with the first one visible.
-- **Slide** (SPEC §3.5):
+- **Slide** (SPEC §4.5):
   - A dark "browser" frame with the live URL's host and the screenshot (`thumbnail_url`, lazy except the first; without one, the title outlined on the dark well).
   - Beside it: the label pill (accent, from `label`), the kind pill (from `category`), title, description, up to three highlights, the stack line (`tags`), "Case study" (the project page) and "Live preview" (or "Code on GitHub" when there is no live URL). The external link opens a new tab, which screen readers are told.
   - **Highlights are empty** in the database until the dashboard can edit them (D5-2), so the list only appears when there are some.
@@ -714,6 +714,38 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - The suite passed twice in a row (50/50); the timing-sensitive tests were repeated alone.
   - The axe tests here and in `spec-strip.spec.ts` now wait until the entrance animations finish. The strip's test was flaky: text mid-fade sometimes failed `color-contrast`.
   - The header tests target `[data-site-header]`, since `SectionHeader` renders a `<header>` too.
+
+## D-035 Archive (P4-5) — Accepted (2026-11-30)
+
+- **Data:** `getProjects()`, the published projects in archive order, cached under the `projects` tag (D-029). `archiveProjects()` (`src/lib/archive.ts`) then keeps only projects with a `github_url`. Row-level security already hides the others from public reads (D-004, D-028); the filter keeps the acceptance true even if the list ever comes from a privileged read. Nothing is rendered when the list is empty.
+- **Server only:** `ArchiveSection` is a server component with no client JavaScript; the hover and focus effects are CSS.
+- **Section** (SPEC §4.6): `id="work"` as in the mockup (the header's "Projects" link points to `#featured`, the first projects section), the numbered header "02 — الأرشيف / كل المشاريع", and the count "(03)" beside it. The count is decorative (`aria-hidden`), with a visually hidden plural for screen readers ("3 مشاريع").
+- **Row** (a full-width link to `/{locale}/projects/{slug}`):
+  - the number (accent, two digits);
+  - the title;
+  - the meta line: the kind (`projectKinds[category]`) and the first two stack items (`tags`), separated by decorative dots;
+  - a pill: the short label ("تدريبي") when there is one, else the short kind ("ويب");
+  - the arrow.
+- **Hover and keyboard focus:**
+  - The accent fills the row from the bottom (a `::before` scaled on Y, `--ease-sweep`, 0.5s), and the text, pill border and arrow turn white.
+  - The title moves 14px toward the line end (left in Arabic, right in English), and the arrow turns 45° to point along the line. The arrow is mirrored in English.
+  - `:focus-visible` gets the same fill plus the usual focus ring, so keyboard users see what a mouse sees.
+  - The number, meta line and pill change colour over the same 0.45s as the row's text. Without it they turned white at once, on paper, before the fill reached them (A7 review).
+  - **Reduced motion:** the fill and colours still change, at once; the title, arrow and the rows' scroll reveal do not move.
+- **Below 640px** the number and arrow hide and the meta line takes the full width (SPEC).
+- **Long titles** break anywhere rather than overflow: one unbroken 40-letter word overflowed the page by 205px at 320px (A7 review).
+- **Link name:** the row's own text names the link (title, kind, stack, label). A first version set `aria-label` to "افتح دراسة حالة {name}" and failed axe `label-content-name-mismatch` (WCAG 2.5.3: visible words missing from the name), so the label was dropped, and the now-unused `home.archive.openCaseStudy` copy was removed.
+- **Tests:**
+  - `tests/unit/archive.test.ts`: projects without a GitHub URL (null or empty) are dropped and the order kept; the stack helper.
+  - `tests/unit/archive-section.test.tsx` renders the section itself with a project list that includes ones without a repository: only the others are linked, numbered and counted, and nothing renders when none has one. The mock data path already drops such projects, so the e2e tests alone would pass without the filter (A7 review); this test fails without it.
+  - `e2e/archive.spec.ts` (14, both directions):
+    - rows, order and links, the count and its spoken form, the link name, a label winning over the kind;
+    - clicking opens the case study;
+    - hover: the fill scale 0 → 1 → 0, white text and pill border, the title moving ∓14px, the arrow turning ±45° and mirrored in English;
+    - keyboard focus filling the row with a focus ring;
+    - number and arrow hidden at 360px and shown at 640px, no sideways scroll;
+    - axe, after the rows have finished fading in;
+    - under reduced motion, in both directions: the fill without movement, and the fill's colour read from a screenshot pixel, so a fill painted behind the page would fail.
 
 ## Backlog (not in scope until A0 schedules it)
 
