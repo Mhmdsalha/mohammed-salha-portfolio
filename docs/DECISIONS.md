@@ -747,6 +747,43 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
     - axe, after the rows have finished fading in;
     - under reduced motion, in both directions: the fill without movement, and the fill's colour read from a screenshot pixel, so a fill painted behind the page would fail.
 
+## D-036 Skills (P4-6) — Accepted (2026-11-30)
+
+- **Data:** `getSkills()` (the `skills` table with each skill's public projects from `project_skills`, cached under the `skills` and `projects` tags, D-029) and `getProjects()` for the project names. `groupSkills()` (`src/lib/skills.ts`) builds the tabs:
+  - one tab per category, in `SKILL_CATEGORIES` order, leaving out categories with no skills;
+  - every skill row is kept, in `order_num` order, so a tab's tile count is its row count (P4-6 acceptance);
+  - "Used in" lists only projects in the public list, by short name (the part before a spaced dash, as in the carousel tabs), in archive order, each once. A skill with no public project shows no "Used in" line.
+  - Nothing renders when the table is empty.
+- **Production has no skill rows yet.** Migration 0002 created the tables empty and the skills manager is D5-4, so the section renders nothing on the live site until the table is filled (a seed reviewed by the owner, or D5-4). The live project tags do not match the CV everywhere (Saree3 is tagged Next.js; the CV says FastAPI; Al-Amanah has no tags), so the links are the owner's call (docs/CONTENT.md, C-1, C-5, C-6).
+- **Mock skills** (`src/data/mock-skills.ts`): 14 skills from the CV across the four categories, linked to the three mock projects, so the section can be built and tested without a database. One (React) has no project, to exercise a tile without "Used in".
+- **Structure:** `SkillsSection` (server) renders the header, the total and every panel's tiles; `SkillsTabs` (client) only decides which panel is shown. Every tile is in the HTML.
+- **Tabs (V-4, the APG tabs pattern):**
+  - a vertical tablist (`aria-orientation`) with a name;
+  - tabs with `aria-selected` and `aria-controls`, roving `tabindex`, automatic activation;
+  - Up and Down move focus and selection, wrapping; Home and End go to the ends; Left and Right do nothing;
+  - panels with `role="tabpanel"`, `aria-labelledby` and `tabindex="0"` (their tiles are not focusable), the others `hidden`.
+  - Each tab shows its count ("05"); the selected one is ink with an accent count pill (SPEC §4.7).
+- **Total:** under the tabs, the number in display type and "tools and technologies across 4 areas" (ICU plural; Arabic "14 أداةً وتقنية" uses the many form).
+- **Tile:** abbreviation box, number (decorative), name as an `h3` (a `<bdi dir="ltr">`, so "Next.js" reads correctly in Arabic), "Used in". The grid is `auto-fill, minmax(min(100%, 210px), 1fr)`, one column on phones.
+- **Hover** (tiles are not links; hovering adds nothing new, so there is no focus equivalent):
+  - an ink circle wipes in from the tile's top start corner (top right in Arabic, top left in English; `clip-path: circle()` from a per-direction `--wipe-at`, 0.7s sweep easing);
+  - the text turns paper, the box accent and "Used in" light grey;
+  - the tile lifts 4px (motion-safe only).
+  - **Deviation:** the design turns the text light over 0.45s while the wipe takes 0.7s, so text far from the corner was light on light for a moment (the same issue as D-035's review). The colours here follow the wipe's 0.7s sweep timing.
+- **Entrance:** the design's `tilein` (rise 20px and scale from 0.96, staggered 0.06s) plays when another tab is chosen, not on page load: the first panel is already there when it scrolls into view. Under reduced motion there is no entrance and no lift; the wipe and colours change at once.
+- **Tests:**
+  - `tests/unit/skills.test.ts`: tab and tile order, empty categories left out, every row kept, "Used in" limited to public projects, by short name, in archive order, once.
+  - `tests/unit/skills-section.test.tsx` renders the section from a mocked table: each panel's tile count and each tab's count match the rows, the total, no "Used in" for a hidden project, the first panel shown; nothing renders for an empty table.
+  - `e2e/skills.spec.ts` (16, both directions):
+    - tabs, panels, per-tab tile counts and tab counts against the mock table, the total;
+    - "Used in" text, and none for React;
+    - keyboard: arrows (wrapping), Home, End, Left/Right ignored, Tab to the panel;
+    - the entrance only after a tab change;
+    - hover: the clip-path from the start corner in each direction, the lift, colours, and the ink read from a screenshot pixel at the far corner;
+    - one column and no overflow at 360px; axe;
+    - under reduced motion: no entrance, no lift, the wipe still painted.
+  - The suite passed twice in a row (32/32).
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
