@@ -715,6 +715,35 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - The axe tests here and in `spec-strip.spec.ts` now wait until the entrance animations finish. The strip's test was flaky: text mid-fade sometimes failed `color-contrast`.
   - The header tests target `[data-site-header]`, since `SectionHeader` renders a `<header>` too.
 
+## D-035 Archive (P4-5) — Accepted (2026-11-30)
+
+- **Data:** `getProjects()`, the published projects in archive order, cached under the `projects` tag (D-029). `archiveProjects()` (`src/lib/archive.ts`) then keeps only projects with a `github_url`. Row-level security already hides the others from public reads (D-004, D-028); the filter keeps the acceptance true even if the list ever comes from a privileged read. Nothing is rendered when the list is empty.
+- **Server only:** `ArchiveSection` is a server component with no client JavaScript; the hover and focus effects are CSS.
+- **Section** (SPEC §3.6): `id="work"` for the header's "Projects" link, the numbered header "02 — الأرشيف / كل المشاريع", and the count "(03)" beside it. The count is decorative (`aria-hidden`), with a visually hidden plural for screen readers ("3 مشاريع").
+- **Row** (a full-width link to `/{locale}/projects/{slug}`):
+  - the number (accent, two digits);
+  - the title;
+  - the meta line: the kind (`projectKinds[category]`) and the first two stack items (`tags`), separated by decorative dots;
+  - a pill: the short label ("تدريبي") when there is one, else the short kind ("ويب");
+  - the arrow.
+- **Hover and keyboard focus:**
+  - The accent fills the row from the bottom (a `::before` scaled on Y, `--ease-sweep`, 0.5s), and the text, pill border and arrow turn white.
+  - The title moves 14px toward the line end (left in Arabic, right in English), and the arrow turns 45° to point along the line. The arrow is mirrored in English.
+  - `:focus-visible` gets the same fill plus the usual focus ring, so keyboard users see what a mouse sees.
+  - **Reduced motion:** the fill and colours still change, at once; the title, arrow and the rows' scroll reveal do not move.
+- **Below 640px** the number and arrow hide and the meta line takes the full width (SPEC).
+- **Link name:** the row's own text names the link (title, kind, stack, label). A first version set `aria-label` to "افتح دراسة حالة {name}" and failed axe `label-content-name-mismatch` (WCAG 2.5.3: visible words missing from the name), so the label was dropped, and the now-unused `home.archive.openCaseStudy` copy was removed.
+- **Tests:**
+  - `tests/unit/archive.test.ts`: projects without a GitHub URL (null or empty) are dropped and the order kept; the stack helper.
+  - `e2e/archive.spec.ts` (13, both directions):
+    - rows, order and links, the count and its spoken form, the link name, a label winning over the kind;
+    - clicking opens the case study;
+    - hover: the fill scale 0 → 1 → 0, white text and pill border, the title moving ∓14px, the arrow turning ±45°;
+    - keyboard focus filling the row with a focus ring;
+    - number and arrow hidden at 360px and shown at 640px, no sideways scroll;
+    - axe, after the rows have finished fading in;
+    - under reduced motion: the fill without movement.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).

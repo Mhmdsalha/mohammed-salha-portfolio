@@ -127,8 +127,7 @@
       "index": "02",
       "eyebrow": "Archive",
       "title": "All projects",
-      "countLabel": "{count, plural, =0 {no projects} one {# project} other {# projects}}",
-      "openCaseStudy": "Open the {name} case study"
+      "countLabel": "{count, plural, =0 {no projects} one {# project} other {# projects}}"
     },
     "projectLabels": {
       "training": "Training project",
