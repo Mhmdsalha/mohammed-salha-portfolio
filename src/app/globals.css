@@ -101,6 +101,8 @@
   --animate-slide-in: slide-in 0.8s var(--ease-reveal) both;
   --animate-vis-in: vis-in 1s var(--ease-sweep) both;
   --animate-rule-draw: rule-draw 1.2s var(--ease-sweep) both;
+  /* Skill tiles (P4-6): the design's `tilein`, replayed when another skills tab is chosen. */
+  --animate-tile-in: tile-in 0.7s var(--ease-reveal) both;
   --animate-marquee: marquee 30s linear infinite;
   /* Hero (P4-2) */
   --animate-ring-spin: ring-spin 28s linear infinite;
@@ -201,6 +203,17 @@
     from {
       opacity: 0;
       transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes tile-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
     }
     to {
       opacity: 1;

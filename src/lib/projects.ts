@@ -1,4 +1,5 @@
 import { mockProjects } from "@/data/mock-projects";
+import { mockSkills } from "@/data/mock-skills";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS, type CacheTag } from "@/lib/cache-tags";
@@ -170,7 +171,7 @@ export const getProjectBySlug = cache(async (slug: string): Promise<Project | un
 
 /** Skills in tab order, each with the slugs of the public projects that use it. */
 export async function getSkills(): Promise<Skill[]> {
-  if (!hasSupabaseEnv()) return withoutDatabase("skills", () => []);
+  if (!hasSupabaseEnv()) return withoutDatabase("skills", () => mockSkills);
   return readSkills();
 }
 

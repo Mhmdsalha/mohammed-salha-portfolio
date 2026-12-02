@@ -4,6 +4,7 @@ import { fontVariables } from "@/app/fonts";
 import { ArchiveSection } from "@/components/sections/home/ArchiveSection";
 import { FeaturedSection } from "@/components/sections/home/FeaturedSection";
 import { Hero } from "@/components/sections/home/Hero";
+import { SkillsSection } from "@/components/sections/home/SkillsSection";
 import { SpecStrip } from "@/components/sections/home/SpecStrip";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import type { Locale } from "@/types";
@@ -32,6 +33,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ locale
           <SpecStrip locale={locale} />
           <FeaturedSection locale={locale} />
           <ArchiveSection locale={locale} />
+          <SkillsSection locale={locale} />
         </div>
       </main>
     </div>
