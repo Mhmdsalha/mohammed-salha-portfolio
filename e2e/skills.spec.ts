@@ -113,6 +113,24 @@ for (const locale of ["ar", "en"] as const) {
       );
     });
 
+    test("arrows count from the focused tab, and its ring shows at once (A7 review)", async ({
+      page
+    }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await open(page, locale);
+      // Focused but not selected, as after a press dragged off the tab.
+      await tabs(page).nth(2).focus();
+      await expect(tabs(page).nth(0)).toHaveAttribute("aria-selected", "true");
+      await page.keyboard.press("ArrowDown");
+      await expect(tabs(page).nth(3)).toBeFocused();
+      await expect(tabs(page).nth(3)).toHaveAttribute("aria-selected", "true");
+      // Straight after the key, before any 0.35s fade could finish: already the accent.
+      const ring = await tabs(page)
+        .nth(3)
+        .evaluate((el) => getComputedStyle(el).outlineColor);
+      expect(ring).toBe("rgb(200, 48, 42)");
+    });
+
     test("tiles enter only when another tab is chosen", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await open(page, locale);

@@ -93,14 +93,16 @@ function SkillTileItem({
   return (
     <li
       data-skill-tile
-      // Staggered like the design (0.02s, then every 0.06s), only when a tab is chosen.
-      style={{ animationDelay: `${0.02 + index * 0.06}s` }}
+      // Staggered like the design (0.02s, then every 0.06s, up to the sixth tile), only when a tab
+      // is chosen. The cap keeps a long tab from leaving its last tiles blank for a second.
+      style={{ animationDelay: `${0.02 + Math.min(index, 5) * 0.06}s` }}
       className={[
         "group/tile relative isolate flex min-h-[178px] flex-col justify-between gap-[18px] overflow-hidden",
         "rounded-tile border border-line bg-paper-raised p-[22px]",
         "hover:border-ink hover:text-paper",
-        // Colours follow the wipe (0.7s, sweep easing), so text never turns light before the ink
-        // reaches it; the lift uses the reveal easing.
+        // Colours follow the wipe (0.7s, sweep easing), so text turns light about as the ink reaches
+        // it; text far from the corner is still light on light for about 0.1s. The lift uses the
+        // reveal easing.
         "motion-safe:[transition:color_0.7s_var(--ease-sweep),border-color_0.7s_var(--ease-sweep),translate_0.45s_var(--ease-reveal)] motion-safe:hover:-translate-y-1",
         "motion-safe:group-data-[entering]/panel:animate-tile-in",
         // The ink wipe: a circle from the top start corner (top right in Arabic, top left in

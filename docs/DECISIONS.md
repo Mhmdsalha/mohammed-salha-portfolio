@@ -769,12 +769,12 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - an ink circle wipes in from the tile's top start corner (top right in Arabic, top left in English; `clip-path: circle()` from a per-direction `--wipe-at`, 0.7s sweep easing);
   - the text turns paper, the box accent and "Used in" light grey;
   - the tile lifts 4px (motion-safe only).
-  - **Deviation:** the design turns the text light over 0.45s while the wipe takes 0.7s, so text far from the corner was light on light for a moment (the same issue as D-035's review). The colours here follow the wipe's 0.7s sweep timing.
-- **Entrance:** the design's `tilein` (rise 20px and scale from 0.96, staggered 0.06s) plays when another tab is chosen, not on page load: the first panel is already there when it scrolls into view. Under reduced motion there is no entrance and no lift; the wipe and colours change at once.
+  - **Deviation:** the design turns the text light over 0.45s while the wipe takes 0.7s, so text far from the corner was light on light for a moment (the same issue as D-035's review). The colours here follow the wipe's 0.7s sweep timing, which shortens that moment to about 0.1s for the text farthest from the corner (A7 review measured roughly 2:1 contrast for that moment).
+- **Entrance:** the design's `tilein` (rise 20px and scale from 0.96, staggered 0.06s up to the sixth tile, as in the design) plays when another tab is chosen, not on page load: the first panel is already there when it scrolls into view. Under reduced motion there is no entrance and no lift; the wipe and colours change at once.
 - **Tests:**
   - `tests/unit/skills.test.ts`: tab and tile order, empty categories left out, every row kept, "Used in" limited to public projects, by short name, in archive order, once.
   - `tests/unit/skills-section.test.tsx` renders the section from a mocked table: each panel's tile count and each tab's count match the rows, the total, no "Used in" for a hidden project, the first panel shown; nothing renders for an empty table.
-  - `e2e/skills.spec.ts` (16, both directions):
+  - `e2e/skills.spec.ts` (18, both directions):
     - tabs, panels, per-tab tile counts and tab counts against the mock table, the total;
     - "Used in" text, and none for React;
     - keyboard: arrows (wrapping), Home, End, Left/Right ignored, Tab to the panel;
@@ -783,6 +783,13 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
     - one column and no overflow at 360px; axe;
     - under reduced motion: no entrance, no lift, the wipe still painted.
   - The suite passed twice in a row (32/32).
+- **A7 review of #21 (no blockers; fixed):**
+  - The tabs' `transition-colors` also faded the focus ring in from the paper colour after an arrow key (about 0.35s), and a tab losing selection faded through grey. Only the hover background fades in now. The carousel tabs had the same ring fade and transition only their text colour now.
+  - Arrow keys counted from the selected tab, not the focused one (a press dragged off a tab focuses it without selecting it). Both tablists now count from the focused tab.
+  - The entrance stagger is capped at the sixth tile; a 20-tile tab left its last tiles blank for over a second.
+  - The abbreviation box is a fixed 48px, so an abbreviation of five or more characters overflows it. The skills manager (D5-4) should limit `abbr` to four characters.
+  - `tests/unit/skills-copy.test.ts` checks the real ICU plurals of the total in both languages (1, 2, 3, 11, 14, 102 tools; 1, 2, 4 areas).
+  - The e2e tests now check that the ring is the accent straight after an arrow key, and that arrows count from a focused but unselected tab.
 
 ## Backlog (not in scope until A0 schedules it)
 

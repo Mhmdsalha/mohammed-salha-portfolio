@@ -90,9 +90,12 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
   const onTabKeyDown = (event: React.KeyboardEvent) => {
     const forward = isRtl() ? "ArrowLeft" : "ArrowRight";
     const backward = isRtl() ? "ArrowRight" : "ArrowLeft";
+    // From the focused tab, which is not always the selected one (a press dragged off a tab).
+    const focused = tabRefs.current.indexOf(event.target as HTMLButtonElement);
+    const from = focused >= 0 ? focused : active;
     let next: number | null = null;
-    if (event.key === forward) next = active + 1;
-    else if (event.key === backward) next = active - 1;
+    if (event.key === forward) next = from + 1;
+    else if (event.key === backward) next = from - 1;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = count - 1;
     if (next === null) return;
@@ -245,7 +248,8 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
                     // margins would resolve left to right even in Arabic.
                     "relative flex min-h-11 items-baseline gap-2 pb-3 text-start text-[15px]",
                     selected ? "font-bold text-ink" : "font-semibold text-ink-5 hover:text-ink",
-                    "motion-safe:transition-colors motion-safe:duration-300",
+                    // Text colour only: transition-colors also faded the focus ring in (A7 review of #21).
+                    "motion-safe:transition-[color] motion-safe:duration-300",
                     FOCUS_RING
                   )}
                 >

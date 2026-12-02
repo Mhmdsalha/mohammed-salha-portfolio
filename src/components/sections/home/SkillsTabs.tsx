@@ -37,9 +37,12 @@ export function SkillsTabs({ tabs, panels, summary, tablistLabel }: SkillsTabsPr
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    // From the focused tab, which is not always the selected one (a press dragged off a tab).
+    const focused = tabRefs.current.indexOf(event.target as HTMLButtonElement);
+    const from = focused >= 0 ? focused : active;
     let next: number | null = null;
-    if (event.key === "ArrowDown") next = active + 1;
-    else if (event.key === "ArrowUp") next = active - 1;
+    if (event.key === "ArrowDown") next = from + 1;
+    else if (event.key === "ArrowUp") next = from - 1;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = count - 1;
     if (next === null) return;
@@ -76,7 +79,10 @@ export function SkillsTabs({ tabs, panels, summary, tablistLabel }: SkillsTabsPr
                   "flex min-h-[60px] w-full items-center justify-between gap-3 rounded-tab px-5 text-start text-[17px]",
                   selected
                     ? "bg-ink font-bold text-paper"
-                    : "font-semibold text-ink hover:bg-paper-sunk motion-safe:transition-colors motion-safe:duration-[350ms]",
+                    : // The hover background fades in only. No transition on selection or focus: a
+                      // transition-colors here also faded the focus ring in from the paper colour,
+                      // and a tab losing selection faded through grey (A7 review of #21).
+                      "font-semibold text-ink hover:bg-paper-sunk motion-safe:hover:transition-[background-color] motion-safe:hover:duration-[350ms]",
                   FOCUS_RING
                 )}
               >
