@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
 import { ArchiveSection } from "@/components/sections/home/ArchiveSection";
+import { ContactSection } from "@/components/sections/home/ContactSection";
+import { EducationSection } from "@/components/sections/home/EducationSection";
 import { FeaturedSection } from "@/components/sections/home/FeaturedSection";
 import { Hero } from "@/components/sections/home/Hero";
 import { SkillsSection } from "@/components/sections/home/SkillsSection";
 import { SpecStrip } from "@/components/sections/home/SpecStrip";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import type { Locale } from "@/types";
 
@@ -35,7 +38,13 @@ export default async function PreviewPage({ params }: { params: Promise<{ locale
           <ArchiveSection locale={locale} />
           <SkillsSection locale={locale} />
         </div>
+        {/* Full-bleed, so outside the container. */}
+        <EducationSection locale={locale} />
+        <div className="mx-auto max-w-page px-gutter">
+          <ContactSection locale={locale} />
+        </div>
       </main>
+      <SiteFooter locale={locale} />
     </div>
   );
 }
