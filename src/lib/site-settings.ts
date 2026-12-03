@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { mockSiteSettings } from "@/data/mock-settings";
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS } from "@/lib/cache-tags";
 import { mockDataAllowed } from "@/lib/mock-data";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -57,7 +58,7 @@ function isNotFound(error: unknown): boolean {
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    if (mockDataAllowed()) return getDefaultSiteSettings();
+    if (mockDataAllowed()) return mockSiteSettings;
     throw new Error("The Supabase admin environment variables are not set.");
   }
   return readSiteSettings();

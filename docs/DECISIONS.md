@@ -791,6 +791,30 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - `tests/unit/skills-copy.test.ts` checks the real ICU plurals of the total in both languages (1, 2, 3, 11, 14, 102 tools; 1, 2, 4 areas).
   - The e2e tests now check that the ring is the accent straight after an arrow key, and that arrows count from a focused but unselected tab.
 
+## D-037 Education, contact, footer (P4-7) — Accepted (2026-12-03)
+
+- **Education** (`EducationSection`, SPEC §4.8) is copy only: a full-bleed ink block outside the page container, the two-line heading, four label/value rows in a `dl`, and the closing statement. No client JavaScript in any of the three sections.
+- **Contrast (P4-7 acceptance):** every text in the block is at least 4.5:1 on ink, read from computed colours (for the outlined word, its stroke). The accent is 3.4:1 on ink, so it is never a text colour there, only the eyebrow's bar and the underline; the closing words also have 4.5:1 on the underline they sit on.
+- **Contact values come only from the dashboard settings** (D-014). `contactLinks()` (`src/lib/contact.ts`) decides what becomes a link, in the design's order:
+  - email: a plain address only, so nothing can add `?bcc=` to the `mailto:`;
+  - WhatsApp: an international number, with or without `+` or `00`, or a `wa.me` link; it becomes `https://wa.me/<digits>`. A local number (leading 0) has no country code and would open a dead chat, so it is left out;
+  - GitHub and LinkedIn: http(s) URLs only;
+  - the phone number and the old site's other profiles (Twitter, Khamsat, Mostaql) are never shown.
+  - A missing or unusable value has no link, rather than a dead one.
+- **"Let's talk."** opens the first link in that list: the email, as in the design, else the next one. Its accessible name adds the channel ("Let's talk. Email"). With no links at all the words stay as plain text and the row is left out.
+- **Links:** profiles and WhatsApp open in a new tab with `rel="noopener noreferrer"` and a screen-reader note, as in the carousel (D-034). Targets are 44px high. The growing underline is shared with the header (`src/components/ui/underline.ts`).
+- **Footer** (`SiteFooter`): outside `main`, so it is the page's `contentinfo`; the wordmark is decorative. The year is the one in Gaza, at render time.
+- **Deviations from the design** (which is Arabic only), found by measuring at 320–1920px:
+  - the English education heading is `clamp(44px, 8vw, 110px)` and its column never shrinks below the longest word. At the Arabic size "Engineering" ran over the rows at 1280px and past the screen at 320px;
+  - the wordmark's minimum is 40px, not 56px (SPEC §2): the Arabic name was cut off on phones. English is `clamp(32px, 9.5vw, 150px)`, its name being longer;
+  - the stack value is a `<bdi dir="ltr">` inside its `dd`, so when it wraps under its label on Arabic phones it stays on the right.
+- **Mock settings** (`src/data/mock-settings.ts`) now hold reserved example values instead of blanks, so the section can be built and tested without a database. They are used only where mock data is allowed (D-029), and the old home page shows them there too.
+- **The marquee band (SPEC §4.4) has no ticket.** The component (P2-2) and its copy exist, but no P4 ticket puts it on the page. It is in the backlog, to be decided before P4-10.
+- **Tests:**
+  - `tests/unit/contact.test.ts`: the order, the WhatsApp forms, unsafe and unusable values, what is never shown.
+  - `tests/unit/contact-section.test.tsx`: the big link without an email, no links at all, the footer's year at the turn of the year in Gaza.
+  - `e2e/closing.spec.ts` (32, both directions): contrast of every text on the block; structure and full bleed; every header link has its section; link targets, names and heights; the underline on hover and focus; the footer; the giant words inside the screen and clear of the rows at seven widths; no overflow at 360px; axe; the row shift, and none under reduced motion.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
@@ -799,3 +823,4 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
 - Slug redirects table if slugs ever change after publish (R9 alternative).
 - The English header overflows by 12px at 320px wide (below the 360–1920px range in PLAN), from P4-1's controls; tighten the logo or gaps if 320px becomes a target (A7 review of P4-3).
 - Watch Vercel ISR writes; if random project slugs ever drive them up, add a firewall or rate-limit rule (D-029).
+- Place the marquee band (SPEC §4.4) on the home page: `Marquee` (P2-2) and the `home.marquee` copy exist, but no P4 ticket covers it; decide before P4-10 (D-037).

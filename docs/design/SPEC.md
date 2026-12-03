@@ -48,7 +48,7 @@ Contrast checked by A0: white on accent ≈ 5.4:1; accent on paper ≈ 4.6:1 (pa
 | Section h2 | `clamp(36px, 5.4vw, 76px)` | 900 / 1.2 |
 | Education h2 | `clamp(52px, 8vw, 124px)` | 900 / 1.15 |
 | Contact "لنتحدث." | `clamp(44px, 9vw, 150px)` | 900 / 1.2 |
-| Footer wordmark | `clamp(56px, 14vw, 220px)` | 900 / 1.3, outline |
+| Footer wordmark | `clamp(40px, 14vw, 220px)` (the design's 56px minimum cut the name off on phones, D-037) | 900 / 1.3, outline |
 | Carousel title h3 | `clamp(30px, 3.4vw, 46px)` | 800 / 1.3 |
 | Archive row title | `clamp(24px, 3vw, 40px)` | 800 / 1.35 |
 | Lead paragraph | `clamp(16px, 1.6vw, 19px)` | 400 / 1.9 |
