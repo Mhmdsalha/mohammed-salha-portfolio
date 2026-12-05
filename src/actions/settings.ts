@@ -1,71 +1,102 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/guard";
-import { saveSiteSettings } from "@/lib/site-settings";
+import { CACHE_TAGS } from "@/lib/cache-tags";
+import { contactLinks, type ContactKind } from "@/lib/contact";
+import { saveCv } from "@/lib/cv";
+import { checkCvFile, isPdf } from "@/lib/cv-rules";
+import { getDefaultSiteSettings, saveSiteSettings } from "@/lib/site-settings";
 
-function normalizeOptional(value: unknown) {
-  const text = String(value ?? "").trim();
-  return text === "#" ? "" : text;
-}
+// Contact settings and the CV (D5-5). A value is accepted exactly when the site can show it: the
+// same contactLinks() decides here and on the page, so nothing saved is silently left out there.
 
-const optionalText = z.preprocess(normalizeOptional, z.string());
-const optionalEmail = z.preprocess(
-  normalizeOptional,
-  z.string().refine((value) => value === "" || z.string().email().safeParse(value).success, {
-    message: "Enter a valid email."
-  })
-);
-const optionalUrl = z.preprocess(
-  normalizeOptional,
-  z.string().refine((value) => value === "" || z.string().url().safeParse(value).success, {
-    message: "Enter a valid URL."
-  })
-);
+const usable = (kind: ContactKind, value: string) =>
+  contactLinks({ ...getDefaultSiteSettings(), [kind]: value }).length > 0;
+
+const onHost = (value: string, host: string) => {
+  try {
+    const { hostname } = new URL(value);
+    return hostname === host || hostname.endsWith(`.${host}`);
+  } catch {
+    return false;
+  }
+};
+
+/** An optional field: empty (or the old site's "#") means "not shown". */
+const field = (kind: ContactKind, message: string, host?: string) =>
+  z.preprocess(
+    (value) => {
+      const text = String(value ?? "").trim();
+      return text === "#" ? "" : text;
+    },
+    z
+      .string()
+      .refine(
+        (value) => value === "" || (usable(kind, value) && (!host || onHost(value, host))),
+        message
+      )
+  );
 
 const settingsSchema = z.object({
-  whatsapp: optionalText,
-  phone: optionalText,
-  email: optionalEmail,
-  github: optionalUrl,
-  linkedin: optionalUrl,
-  twitter: optionalUrl,
-  khamsat: optionalUrl,
-  mostaql: optionalUrl
+  whatsapp: field(
+    "whatsapp",
+    "WhatsApp: write the number with its country code, for example +970 5x xxx xxxx."
+  ),
+  email: field("email", "Email: write one plain address, for example name@example.com."),
+  github: field("github", "GitHub: write the full address, https://github.com/…", "github.com"),
+  linkedin: field(
+    "linkedin",
+    "LinkedIn: write the full address, https://www.linkedin.com/in/…",
+    "linkedin.com"
+  )
 });
+
+const missingEnv = () =>
+  !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export async function updateSiteSettings(data: unknown) {
   const denied = await requireAdmin();
   if (denied) return denied;
 
   const parsed = settingsSchema.safeParse(data);
-
   if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    const field = issue?.path.join(".") || "contact fields";
-    return {
-      success: false,
-      message: `Please check ${field}: ${issue?.message ?? "invalid value"}`
-    };
+    return { success: false, message: parsed.error.issues[0]?.message ?? "Invalid settings." };
   }
-
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return { success: false, message: "Missing Supabase credentials." };
-  }
+  if (missingEnv()) return { success: false, message: "Missing Supabase credentials." };
 
   try {
     await saveSiteSettings(parsed.data);
-    // Every public page that shows contact links (D1-4, D-029).
-    revalidateTag(CACHE_TAGS.settings);
-    revalidatePath("/dashboard/settings");
-
-    return { success: true, message: "Contact settings updated." };
   } catch (error) {
-    return {
-      success: false,
-      message: error instanceof Error ? error.message : "Failed to update settings."
-    };
+    console.error("updateSiteSettings: could not save", error);
+    return { success: false, message: "The settings could not be saved. Please try again." };
   }
+  // Every public page that shows contact links (D1-4, D-029).
+  revalidateTag(CACHE_TAGS.settings);
+  revalidatePath("/dashboard/settings");
+  return { success: true, message: "Contact settings updated." };
+}
+
+export async function uploadCv(formData: FormData) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
+  const file = formData.get("cv");
+  if (!(file instanceof File)) return { success: false, message: "Choose a PDF file first." };
+  const problem = checkCvFile(file);
+  if (problem) return { success: false, message: problem };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!isPdf(bytes)) return { success: false, message: "This file is not a valid PDF." };
+  if (missingEnv()) return { success: false, message: "Missing Supabase credentials." };
+
+  try {
+    await saveCv(bytes);
+  } catch (error) {
+    console.error("uploadCv: could not store the file", error);
+    return { success: false, message: "The CV could not be uploaded. Please try again." };
+  }
+  revalidatePath("/cv.pdf");
+  revalidatePath("/dashboard/settings");
+  return { success: true, message: "CV updated. The site now serves this file." };
 }

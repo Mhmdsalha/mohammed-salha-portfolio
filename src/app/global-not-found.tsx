@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { fontVariables } from "@/app/fonts";
 import "@/app/globals.css";
 import { NotFoundContent } from "@/components/site/NotFoundContent";
 import { DEFAULT_LOCALE, LOCALE_HEADER, dirOf, isLocale } from "@/lib/i18n/locales";
@@ -22,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GlobalNotFound() {
   const locale = await requestLocale();
   return (
-    <html lang={locale} dir={dirOf(locale)}>
-      <body>
+    <html lang={locale} dir={dirOf(locale)} className={fontVariables}>
+      <body className="font-body">
         <NotFoundContent locale={locale} />
       </body>
     </html>

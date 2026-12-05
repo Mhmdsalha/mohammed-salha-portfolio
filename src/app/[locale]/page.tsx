@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { AboutSection } from "@/components/sections/AboutSection";
-import { ContactSection } from "@/components/sections/ContactSection";
-import { HeroSection } from "@/components/sections/HeroSection";
-import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { ServicesSection } from "@/components/sections/ServicesSection";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { getProjects } from "@/lib/projects";
-import { getSiteSettings } from "@/lib/site-settings";
-import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ArchiveSection } from "@/components/sections/home/ArchiveSection";
+import { ContactSection } from "@/components/sections/home/ContactSection";
+import { EducationSection } from "@/components/sections/home/EducationSection";
+import { FeaturedSection } from "@/components/sections/home/FeaturedSection";
+import { Hero } from "@/components/sections/home/Hero";
+import { SkillsSection } from "@/components/sections/home/SkillsSection";
+import { SpecStrip } from "@/components/sections/home/SpecStrip";
+import { StackMarquee } from "@/components/sections/home/StackMarquee";
 import { JsonLd } from "@/components/site/JsonLd";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { otherLocale } from "@/lib/i18n/locales";
 import { alternatesFor, defaultOgImage, profileLinks, socialMetadata } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/site-settings";
 import { profilePageJsonLd } from "@/lib/structured-data";
-import { Locale } from "@/types";
+import type { Locale } from "@/types";
 
-// P3-3: canonical, hreflang, Open Graph with og:url, and the ProfilePage JSON-LD. P4-10 keeps
-// them when it swaps the preview in (D-027).
+// The home page (P4-10, D-038): the sections of docs/design/SPEC.md §4, in order. Built section by
+// section on a preview route (D-023), which this replaced.
+
 export async function generateMetadata({
   params
 }: {
@@ -38,10 +40,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function PortfolioPage({ params }: { params: Promise<{ locale: Locale }> }) {
+export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const [projects, settings, t, other] = await Promise.all([
-    getProjects(),
+  setRequestLocale(locale);
+  const [settings, t, other] = await Promise.all([
     getSiteSettings(),
     getTranslations({ locale, namespace: "site.meta" }),
     getTranslations({ locale: otherLocale(locale), namespace: "site.meta" })
@@ -59,23 +61,26 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
           sameAs: profileLinks([settings.github, settings.linkedin])
         })}
       />
-      <Header locale={locale} />
-      <main>
-        <HeroSection locale={locale} settings={settings} />
-        <ScrollReveal>
-          <AboutSection locale={locale} />
-        </ScrollReveal>
-        <ScrollReveal delay={80}>
-          <ProjectsSection projects={projects} locale={locale} />
-        </ScrollReveal>
-        <ScrollReveal delay={120}>
-          <ServicesSection locale={locale} />
-        </ScrollReveal>
-        <ScrollReveal delay={160}>
-          <ContactSection locale={locale} settings={settings} />
-        </ScrollReveal>
+      <SiteHeader locale={locale} currentPath="/" />
+      {/* tabIndex -1: the skip link moves focus here, not only the scroll position. */}
+      <main id="main" tabIndex={-1} className="outline-none">
+        <div className="mx-auto max-w-page px-gutter">
+          <Hero locale={locale} />
+          <SpecStrip locale={locale} />
+        </div>
+        {/* The marquee and the education block are full-bleed, so outside the container. */}
+        <StackMarquee locale={locale} />
+        <div className="mx-auto max-w-page px-gutter">
+          <FeaturedSection locale={locale} />
+          <ArchiveSection locale={locale} />
+          <SkillsSection locale={locale} />
+        </div>
+        <EducationSection locale={locale} />
+        <div className="mx-auto max-w-page px-gutter">
+          <ContactSection locale={locale} />
+        </div>
       </main>
-      <Footer locale={locale} settings={settings} />
+      <SiteFooter locale={locale} />
     </>
   );
 }

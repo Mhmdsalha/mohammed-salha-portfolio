@@ -1,0 +1,121 @@
+/*
+ * The dashboard's own dark theme, moved out of globals.css by P4-10 so the public site no longer
+ * ships it. Loaded by src/app/dashboard/layout.tsx only. The D5 tickets replace it with the design
+ * tokens; then this file and its line in scripts/design-tokens-legacy.json go.
+ */
+
+:root {
+  --bg-primary: #000000;
+  --bg-layer-1: #0a0a0a;
+  --bg-layer-2: #0f0f0f;
+  --bg-card: rgba(255, 255, 255, 0.04);
+  --bg-card-hover: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-neon: rgba(0, 245, 255, 0.3);
+  --neon: #00f5ff;
+  --neon-glow: rgba(0, 245, 255, 0.15);
+  --neon-text-glow: 0 0 20px rgba(0, 245, 255, 0.8);
+  --text-primary: #ffffff;
+  --text-secondary: #a0a0a0;
+  --text-muted: #555555;
+  --success: #10b981;
+  --danger: #ef4444;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+}
+
+html {
+  background: var(--bg-primary);
+}
+
+body {
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.font-duran {
+  font-family: var(--font-alexandria), system-ui, sans-serif;
+}
+
+.font-arabic {
+  font-family: var(--font-plex-arabic), system-ui, sans-serif;
+}
+
+.glass {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.glass-hover {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+.glass-hover:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-neon);
+  box-shadow:
+    0 0 18px rgba(0, 245, 255, 0.11),
+    0 6px 20px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.neon-text {
+  color: var(--neon);
+  text-shadow: 0 0 14px rgba(0, 245, 255, 0.55);
+}
+
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 4px;
+}
+
+.field {
+  min-height: 48px;
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0 16px;
+  color: var(--text-primary);
+  outline: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+textarea.field {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.field:focus {
+  border-color: var(--border-neon);
+  box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

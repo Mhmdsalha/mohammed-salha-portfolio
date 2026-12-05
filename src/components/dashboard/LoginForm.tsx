@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { LockKeyhole } from "lucide-react";
 import { loginAction } from "@/actions/auth";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { GlassCard } from "@/components/dashboard/GlassCard";
 
 const initialState = { success: true, message: "" };
 

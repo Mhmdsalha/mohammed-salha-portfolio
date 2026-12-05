@@ -42,9 +42,12 @@ export async function EducationSection({ locale }: { locale: Locale }) {
             {ROWS.map((row) => (
               <div
                 key={row}
-                className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-paper/28 py-[22px] reveal-on-scroll motion-safe:transition-[padding] motion-safe:duration-[400ms] motion-safe:ease-reveal motion-safe:hover:ps-3"
+                className="group flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-paper/28 py-[22px] reveal-on-scroll"
               >
-                <dt className="text-[15px] text-night-label">{t(`rows.${row}.label`)}</dt>
+                {/* Moved, not padded: padding narrowed the row and could wrap its value (A7 review). */}
+                <dt className="text-[15px] text-night-label motion-safe:transition-[translate] motion-safe:duration-[400ms] motion-safe:ease-reveal motion-safe:ltr:group-hover:translate-x-3 motion-safe:rtl:group-hover:-translate-x-3">
+                  {t(`rows.${row}.label`)}
+                </dt>
                 {row === "stack" ? (
                   // bdi, not a dir on the dd: when it wraps under its label it stays on the start side.
                   <dd className="font-label text-[15px]">

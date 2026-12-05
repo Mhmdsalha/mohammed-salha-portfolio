@@ -1,12 +1,12 @@
 // P4-1 acceptance (D-032): "Keyboard-only navigation works; no layout shift on scroll", plus the
 // mobile sheet's focus trap, Esc and focus return (R14), in both directions. Runs against any
-// build: the header is on the (noindex) preview route until P4-10.
+// build.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 async function open(page: Page, locale: "ar" | "en", width: number) {
   await page.setViewportSize({ width, height: 800 });
-  await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+  await page.goto(`/${locale}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -51,7 +51,7 @@ for (const locale of ["ar", "en"] as const) {
     expect((await focused(page)).id).toBe("main");
 
     // From the top again: skip link, logo, the four sections, language, CV.
-    await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+    await page.goto(`/${locale}`, { waitUntil: "load" });
     const order: string[] = [];
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press("Tab");
@@ -78,7 +78,7 @@ for (const locale of ["ar", "en"] as const) {
     // The header's own switch (the sheet, also inside <header>, has a second one).
     await expect(header.locator(`a[hreflang="${other}"]`).first()).toHaveAttribute(
       "href",
-      `/${other}/preview`
+      `/${other}`
     );
   });
 
@@ -145,7 +145,7 @@ for (const locale of ["ar", "en"] as const) {
     await expect(links).toHaveCount(4);
     await links.first().click();
     await expect(dialog).toBeHidden();
-    expect(page.url()).toMatch(new RegExp(`/${locale}/preview#featured$`));
+    expect(page.url()).toMatch(new RegExp(`/${locale}#featured$`));
 
     // The backdrop closes it too: click beside the sheet, which sits at the inline end (the left
     // in Arabic, the right in English).

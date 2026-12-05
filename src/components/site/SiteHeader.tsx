@@ -20,18 +20,17 @@ const SECTIONS = [
   ["contact", "contact"]
 ] as const;
 
-/** The CV file, served once D5-5 lets the dashboard upload it. */
+/** The CV uploaded in the dashboard settings (src/app/cv.pdf/route.ts). */
 export const CV_HREF = "/cv.pdf";
 
 type SiteHeaderProps = {
   locale: AppLocale;
-  /** The page holding the sections the links jump to: `/{locale}` (the preview until P4-10). */
-  homePath: string;
   /** The current page without its locale (e.g. "/" or "/projects/x"), for the language switch. */
   currentPath: string;
 };
 
-export async function SiteHeader({ locale, homePath, currentPath }: SiteHeaderProps) {
+export async function SiteHeader({ locale, currentPath }: SiteHeaderProps) {
+  const homePath = `/${locale}`; // holds the sections the links jump to
   const t = await getTranslations({ locale, namespace: "site.nav" });
   const other = otherLocale(locale);
   const switchHref = localePath(other, currentPath);

@@ -1,11 +1,11 @@
-// P4-2 acceptance for the new hero, on the preview route (D-023). Runs against any build,
-// including production, because /[locale]/preview is a real (noindex) page.
+// P4-2 acceptance for the new hero, on the home page. Runs against any build, including
+// production.
 import { expect, test, type Page } from "@playwright/test";
 
 const WIDTHS = [360, 768, 1280, 1920];
 
 async function open(page: Page, locale: "ar" | "en") {
-  await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+  await page.goto(`/${locale}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -115,9 +115,9 @@ test("the CV button is a plain download link, not client-routed", async ({ page 
   await expect(cv).toHaveAttribute("download", "");
 });
 
-test("the preview is not indexed", async ({ page }) => {
+test("the home page may be indexed", async ({ page }) => {
   await open(page, "ar");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
 });
 
 for (const locale of ["ar", "en"] as const) {

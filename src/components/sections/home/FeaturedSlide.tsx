@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { BrowserFrame } from "@/components/site/BrowserFrame";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { displayHost } from "@/lib/featured";
@@ -25,44 +25,19 @@ export async function FeaturedSlide({
   const title = getProjectTitle(project, locale);
   const description = getProjectDescription(project, locale);
   const highlights = locale === "ar" ? project.highlights_ar : project.highlights_en;
-  const host = displayHost(project.live_url);
   const external = project.live_url ?? project.github_url;
 
   return (
     <article className="flex flex-wrap items-stretch gap-[clamp(24px,4vw,56px)]">
-      <div className="flex min-w-0 flex-[3_1_520px] animate-vis-in flex-col rounded-[24px] bg-ink p-[clamp(12px,1.6vw,18px)] motion-reduce:animate-none">
-        <div
-          aria-hidden="true"
-          dir="ltr"
-          className="flex items-center gap-[7px] px-1.5 pt-1 pb-3.5"
-        >
-          <span className="size-2.5 rounded-full bg-night-3" />
-          <span className="size-2.5 rounded-full bg-night-3" />
-          <span className="size-2.5 rounded-full bg-night-3" />
-          {host ? (
-            <span className="ms-2.5 truncate font-label text-xs text-night-muted">{host}</span>
-          ) : null}
-        </div>
-        <div className="relative flex min-h-[clamp(240px,32vw,440px)] flex-1 items-center justify-center overflow-hidden rounded-[14px] bg-night-2 p-6 text-center">
-          {project.thumbnail_url ? (
-            <Image
-              src={project.thumbnail_url}
-              alt={t("featured.screenshotAlt", { name: title })}
-              fill
-              sizes="(max-width: 900px) 100vw, 60vw"
-              loading={eager ? "eager" : "lazy"}
-              className="object-cover object-top"
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="text-outline-light font-display text-[clamp(32px,4.6vw,64px)] leading-[1.25] font-black [--outline-fill:var(--color-night-2)]!"
-            >
-              {title}
-            </span>
-          )}
-        </div>
-      </div>
+      <BrowserFrame
+        title={title}
+        host={displayHost(project.live_url)}
+        src={project.thumbnail_url}
+        alt={t("featured.screenshotAlt", { name: title })}
+        sizes="(max-width: 900px) 100vw, 60vw"
+        eager={eager}
+        className="flex-[3_1_520px] animate-vis-in motion-reduce:animate-none"
+      />
 
       {/* Each child slides in from the inline end, one after another (SPEC "slidein"). */}
       <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-[18px] py-2 [&>*]:animate-slide-in [&>*]:motion-reduce:animate-none [&>*:nth-child(2)]:[animation-delay:0.08s] [&>*:nth-child(3)]:[animation-delay:0.16s] [&>*:nth-child(4)]:[animation-delay:0.24s] [&>*:nth-child(5)]:[animation-delay:0.32s] [&>*:nth-child(6)]:[animation-delay:0.4s]">

@@ -1,5 +1,5 @@
 // P4-6 acceptance (D-036): "Skills: tabs + tiles from the skills table; each tile lists projects
-// using it. Tile count per tab matches the database." Both directions, on the preview route, with
+// using it. Tile count per tab matches the database." Both directions, on the home page, with
 // the mock skills (src/data/mock-skills.ts), which stand in for the table here.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -13,7 +13,7 @@ const EXPECTED_COUNTS = CATEGORIES.map(
 
 async function open(page: Page, locale: "ar" | "en", width = 1280) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+  await page.goto(`/${locale}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await page.locator("[data-skills] [role=tablist]").scrollIntoViewIfNeeded();
 }

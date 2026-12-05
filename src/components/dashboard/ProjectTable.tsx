@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Edit, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteProject } from "@/actions/projects";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { GlassCard } from "@/components/dashboard/GlassCard";
 import { Project } from "@/types";
 
 export function ProjectTable({ projects }: { projects: Project[] }) {

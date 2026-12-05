@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
-import { fontVariables } from "@/app/fonts";
+import { useRouter } from "next/navigation";
+import { startTransition, useEffect } from "react";
 import { useErrorCopy } from "@/components/site/ErrorCopy";
+import { StatusPage } from "@/components/site/StatusPage";
+import { Button } from "@/components/ui/Button";
 
 // Shown when a page under /ar or /en fails, e.g. the database is unreachable (DataError, D-028),
-// instead of Next's unbranded English 500. Localised through the layout's ErrorCopyProvider. The
-// designed version comes with the other error pages in P4-9.
+// instead of Next's unbranded English 500 and never with mock data (P4-9). Localised through the
+// layout's ErrorCopyProvider.
 export default function LocaleError({ error, reset }: { error: Error; reset: () => void }) {
   const copy = useErrorCopy();
+  const router = useRouter();
 
   useEffect(() => {
     console.error(error);
@@ -16,26 +19,28 @@ export default function LocaleError({ error, reset }: { error: Error; reset: () 
 
   if (!copy) return null;
 
+  // reset() alone renders the same failed server response again: refresh() asks for a new one.
+  const retry = () =>
+    startTransition(() => {
+      router.refresh();
+      reset();
+    });
+
   return (
-    <main
-      className={`${fontVariables} flex min-h-screen items-center justify-center bg-paper p-6 font-body text-ink`}
+    <StatusPage
+      code="500"
+      logo={copy.logo}
+      homeHref={copy.homeHref}
+      title={copy.title}
+      body={copy.body}
+      role="alert"
     >
-      <div role="alert" className="max-w-md space-y-3 text-center">
-        <h1 className="font-display text-3xl font-black">{copy.title}</h1>
-        <p className="text-ink-2">{copy.body}</p>
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-          <button
-            type="button"
-            onClick={reset}
-            className="min-h-11 rounded-full bg-ink px-5 font-semibold text-paper"
-          >
-            {copy.retry}
-          </button>
-          <a href={copy.homeHref} className="font-semibold text-accent underline">
-            {copy.backHome}
-          </a>
-        </div>
-      </div>
-    </main>
+      <Button variant="ink" onClick={retry}>
+        {copy.retry}
+      </Button>
+      <Button href={copy.homeHref} variant="ghost">
+        {copy.backHome}
+      </Button>
+    </StatusPage>
   );
 }

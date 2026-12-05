@@ -15,7 +15,10 @@ vi.mock("next/cache", () => ({
   unstable_cache: <T>(read: T) => read
 }));
 vi.mock("@/lib/auth/guard", () => ({ requireAdmin: async () => null }));
-vi.mock("@/lib/site-settings", () => ({ saveSiteSettings: mocks.saveSiteSettings }));
+vi.mock("@/lib/site-settings", () => ({
+  saveSiteSettings: mocks.saveSiteSettings,
+  getDefaultSiteSettings: () => ({ whatsapp: "", email: "", github: "", linkedin: "" })
+}));
 // Delete also reads the project and cleans its Storage folder (D1-5); that is tested in
 // tests/unit/images/cleanup.test.ts, so here it is a no-op.
 vi.mock("@/lib/images/cleanup", () => ({

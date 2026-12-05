@@ -33,7 +33,8 @@ const rows: Record<Skill["category"], Row[]> = {
   infra: [
     ["Vercel", "Vc", [NAKHBA, ARZAQ]],
     ["Cloudflare R2", "R2", [ARZAQ]]
-  ]
+  ],
+  ai: [] // an empty category has no tab
 };
 
 export const mockSkills: Skill[] = Object.entries(rows).flatMap(([category, list]) =>

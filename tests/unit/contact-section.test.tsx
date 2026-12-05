@@ -17,13 +17,9 @@ const { SiteFooter } = await import("@/components/site/SiteFooter");
 
 const empty: SiteSettings = {
   whatsapp: "",
-  phone: "",
   email: "",
   github: "",
-  linkedin: "",
-  twitter: "",
-  khamsat: "",
-  mostaql: ""
+  linkedin: ""
 };
 const render = async (settings: Partial<SiteSettings>) => {
   data.settings = { ...empty, ...settings };

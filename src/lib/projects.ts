@@ -175,10 +175,6 @@ export async function getSkills(): Promise<Skill[]> {
   return readSkills();
 }
 
-export function getFeaturedProject(projects: Project[]) {
-  return projects.find((project) => project.featured) ?? projects[0];
-}
-
 export function getProjectTitle(project: Project, locale: "ar" | "en") {
   return locale === "ar" ? project.title_ar : project.title_en;
 }

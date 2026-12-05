@@ -269,7 +269,8 @@
  */
 @utility reveal-on-scroll {
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
+    /* Screen only: on paper nothing scrolls, and the content would print blank (A7 review). */
+    @media screen and (prefers-reduced-motion: no-preference) {
       animation: scroll-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
@@ -343,8 +344,7 @@
 
 /* While the mobile menu sheet is open the page behind it does not scroll (P4-1, D-032). The lock
    is on body, which hands it to the viewport: on html it would make body the scroll container
-   (the old site sets body overflow-x), and the sticky header would scroll away with the page
-   (A7 review). No scrollbar-gutter: toggling it with the lock reset the page to the top. Phones
+   (body has overflow-x below), and the sticky header would scroll away with the page (A7 review). No scrollbar-gutter: toggling it with the lock reset the page to the top. Phones
    have overlay scrollbars; on a narrow desktop window the page behind the backdrop may move by
    the scrollbar's width, which the backdrop hides. */
 body:has(dialog[data-menu-sheet][open]) {
@@ -356,399 +356,38 @@ html:has([data-site-header]) {
   scroll-padding-top: 6rem;
 }
 
-/* ---- Old site styles below: removed as P4 replaces each section (D-021). ---- */
-
-@font-face {
-  font-family: "OpificioSite";
-  src: url("/fonts/Opificio_Bold.ttf") format("truetype");
-  font-display: swap;
-  font-style: normal;
-  font-weight: 100 900;
-  unicode-range: U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF;
-}
-
-@font-face {
-  font-family: "ExpoArabicSite";
-  src: url("/fonts/EXPOARABIC-MEDIUM.otf") format("opentype");
-  font-display: swap;
-  font-style: normal;
-  font-weight: 400 600;
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-
-@font-face {
-  font-family: "ExpoArabicSite";
-  src: url("/fonts/EXPOARABIC-BOLD.otf") format("opentype");
-  font-display: swap;
-  font-style: normal;
-  font-weight: 700 900;
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-
-:root {
-  --bg-primary: #000000;
-  --bg-layer-1: #0a0a0a;
-  --bg-layer-2: #0f0f0f;
-  --bg-card: rgba(255, 255, 255, 0.04);
-  --bg-card-hover: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-neon: rgba(0, 245, 255, 0.3);
-  --neon: #00f5ff;
-  --neon-glow: rgba(0, 245, 255, 0.15);
-  --neon-text-glow: 0 0 20px rgba(0, 245, 255, 0.8);
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-muted: #555555;
-  --success: #10b981;
-  --danger: #ef4444;
-  --radius-card: 16px;
-  --radius-pill: 999px;
-  --font-english: "OpificioSite";
-  --font-arabic-site: "ExpoArabicSite";
-  --font-duran: "OpificioSite";
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  background: var(--bg-primary);
-}
-
-body {
-  min-height: 100vh;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-english), var(--font-arabic-site), system-ui, sans-serif;
-  overflow-x: hidden;
-}
-
-body[data-cursor="true"] {
-  cursor: none;
-}
-
-[dir="rtl"] {
-  font-family: var(--font-english), var(--font-arabic-site), system-ui, sans-serif;
-}
-
-[dir="rtl"] .font-duran,
-[dir="rtl"] .font-arabic {
-  font-family: var(--font-english), var(--font-arabic-site), system-ui, sans-serif;
-}
-
-::selection {
-  background: rgba(0, 245, 255, 0.28);
-  color: #ffffff;
-}
-
-.font-duran {
-  font-family: var(--font-duran);
-}
-
-.font-arabic {
-  font-family: var(--font-arabic-site), var(--font-english), system-ui, sans-serif;
-}
-
-.glass {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-.glass-hover {
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease,
-    background 180ms ease;
-}
-
-.glass-hover:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-neon);
-  box-shadow:
-    0 0 18px rgba(0, 245, 255, 0.11),
-    0 6px 20px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.neon-text {
-  color: var(--neon);
-  text-shadow: 0 0 14px rgba(0, 245, 255, 0.55);
-}
-
-.section-shell {
-  width: min(100% - 32px, 1180px);
-  margin-inline: auto;
-}
-
-.focus-ring {
-  outline: none;
-}
-
-.focus-ring:focus-visible {
-  outline: 2px solid var(--neon);
-  outline-offset: 4px;
-}
-
-.field {
-  min-height: 48px;
-  width: 100%;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.03);
-  padding: 0 16px;
-  color: var(--text-primary);
-  outline: none;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    background 160ms ease;
-}
-
-textarea.field {
-  padding-top: 14px;
-  padding-bottom: 14px;
-}
-
-.field:focus {
-  border-color: var(--border-neon);
-  box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.08);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-@keyframes pulse-dot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(0, 245, 255, 0.45);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(0, 245, 255, 0);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-@keyframes featured-project-slide-next {
-  0% {
-    opacity: 0;
-    transform: translateX(34px) scale(0.985);
-    filter: blur(14px);
-  }
-  58% {
-    opacity: 1;
-    filter: blur(2px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes featured-project-slide-prev {
-  0% {
-    opacity: 0;
-    transform: translateX(-34px) scale(0.985);
-    filter: blur(14px);
-  }
-  58% {
-    opacity: 1;
-    filter: blur(2px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes featured-project-media-enter {
-  0% {
-    opacity: 0.7;
-    transform: scale(1.025);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes featured-project-copy-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.featured-project-slide {
-  animation-duration: 760ms;
-  animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
-}
-
-.featured-project-slide-next {
-  animation-name: featured-project-slide-next;
-}
-
-.featured-project-slide-prev {
-  animation-name: featured-project-slide-prev;
-}
-
-.featured-project-media {
-  animation: featured-project-media-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transform-origin: center;
-  will-change: opacity, transform;
-}
-
-.featured-project-content {
-  position: relative;
-  z-index: 1;
-}
-
-.featured-project-copy,
-.featured-project-content > div:last-child {
-  animation: featured-project-copy-enter 680ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
-  will-change: opacity, transform;
-}
-
-.hero-shell {
-  animation: hero-shell-enter 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-card {
-  animation: hero-card-float 7s ease-in-out 900ms infinite;
-}
-
-.hero-card-mask {
-  clip-path: none;
-  -webkit-clip-path: none;
-}
-
-.hero-card-grid {
-  animation: hero-grid-pan 18s linear infinite;
-}
-
-.hero-copy {
-  animation: hero-copy-enter 780ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
-}
-
-.hero-character {
-  animation: hero-character-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
-}
-
-.scroll-reveal {
-  opacity: 0;
-  transform: translateY(34px) scale(0.985);
-  filter: blur(10px);
-  transition:
-    opacity 740ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 740ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 740ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform, filter;
-}
-
-.scroll-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: blur(0);
-}
-
-@keyframes hero-shell-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(26px) scale(0.985);
-    filter: blur(12px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes hero-copy-enter {
-  0% {
-    opacity: 0;
-    transform: translateX(-22px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes hero-character-enter {
-  0% {
-    opacity: 0;
-    transform: translateX(28px) translateY(12px) scale(0.96);
-    filter: blur(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes hero-card-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes hero-grid-pan {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 38px 38px;
-  }
-}
-
-@media (min-width: 768px) {
-  .hero-card-mask {
-    clip-path: url("#hero-card-clip");
-    -webkit-clip-path: url("#hero-card-clip");
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* On paper every entrance is already over: an animation that waits to scroll into view would print
+   its content blank (A7 review). */
+@media print {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.001ms !important;
+    animation: none !important;
+  }
+}
+
+/* Page base for the public site and the dashboard's login-free error pages (P4-10). The dashboard
+   overrides it in src/app/dashboard/dashboard.css. */
+@layer base {
+  html {
+    background: var(--color-paper);
   }
 
-  .scroll-reveal {
-    opacity: 1;
-    transform: none;
-    filter: none;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 }

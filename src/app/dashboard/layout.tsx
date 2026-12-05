@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
 import "@/app/globals.css";
-import { legacyMono } from "@/app/fonts";
+import "@/app/dashboard/dashboard.css";
+import { fontVariables } from "@/app/fonts";
 import { Sidebar } from "@/components/dashboard/Sidebar";
-import { Background } from "@/components/ui/Background";
+import { Background } from "@/components/dashboard/Background";
 
 export const metadata: Metadata = {
   title: "Dashboard — Mohammed Salha",
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
 // Root layout for the dashboard: English, left-to-right (P3-2, D-026).
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
-      <body className={legacyMono.variable}>
+    <html lang="en" dir="ltr" className={fontVariables} suppressHydrationWarning>
+      <body className="font-body">
         <div className="min-h-screen">
           <Background />
           <div className="flex min-h-screen">

@@ -42,7 +42,8 @@ export const mockProjects: Project[] = [
     category: "webapp",
     tags: ["Next.js", "Supabase", "Marketplace"],
     thumbnail_url: null,
-    images: [],
+    // Local pictures standing in for screenshots, to build and test the gallery (P4-8).
+    images: ["/og/ar.jpg", "/og/en.jpg"],
     live_url: "https://arzaq-ps.vercel.app/",
     github_url: "https://github.com/Mhmdsalha/arzaq",
     featured: true,
@@ -51,8 +52,16 @@ export const mockProjects: Project[] = [
     updated_at: now,
     label: "training",
     featured_order: 2,
-    highlights_ar: [],
-    highlights_en: [],
+    highlights_ar: [
+      "مراسلة لحظية بين طالب الخدمة ومقدّمها.",
+      "تسجيل دخول وجلسات عبر NextAuth.js.",
+      "تخزين الملفات على Cloudflare R2."
+    ],
+    highlights_en: [
+      "Real-time messaging between seekers and providers.",
+      "Sign-in and sessions with NextAuth.js.",
+      "File storage on Cloudflare R2."
+    ],
     published: true
   },
   {

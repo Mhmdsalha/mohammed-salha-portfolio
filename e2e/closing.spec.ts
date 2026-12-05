@@ -1,12 +1,12 @@
 // P4-7 acceptance (D-037): "Education, contact, footer: contrast ≥ 4.5:1 on the dark block". Both
-// directions, on the preview route, with the mock settings (src/data/mock-settings.ts).
+// directions, on the home page, with the mock settings (src/data/mock-settings.ts).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { mockSiteSettings } from "../src/data/mock-settings";
 
 async function open(page: Page, locale: "ar" | "en", width = 1280) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+  await page.goto(`/${locale}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -34,7 +34,7 @@ for (const locale of ["ar", "en"] as const) {
       await open(page, locale);
       const { background, accent, texts } = await education(page).evaluate((section) => {
         const rgb = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number);
-        const texts: Array<{ text: string; color: number[] }> = [];
+        const texts: Array<{ text: string; opacity: number; color: number[] }> = [];
         const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
           const el = walker.currentNode.parentElement!;
@@ -42,8 +42,16 @@ for (const locale of ["ar", "en"] as const) {
           if (!text) continue;
           const style = getComputedStyle(el);
           // Outlined words are filled with the background: their stroke is what is read.
+          let opacity = 1;
+          for (let node: Element | null = el; node; node = node.parentElement) {
+            opacity *= Number(getComputedStyle(node).opacity);
+          }
           const outlined = parseFloat(style.webkitTextStrokeWidth) > 0;
-          texts.push({ text, color: rgb(outlined ? style.webkitTextStrokeColor : style.color) });
+          texts.push({
+            text,
+            opacity,
+            color: rgb(outlined ? style.webkitTextStrokeColor : style.color)
+          });
         }
         return {
           background: rgb(getComputedStyle(section).backgroundColor),
@@ -55,7 +63,8 @@ for (const locale of ["ar", "en"] as const) {
       });
       expect(background).toEqual([20, 20, 20]);
       expect(texts.length).toBeGreaterThanOrEqual(13);
-      for (const { text, color } of texts) {
+      for (const { text, opacity, color } of texts) {
+        expect(opacity, `${text}: not faded`).toBe(1);
         expect(color, `${text}: an opaque colour`).toHaveLength(3);
         expect(contrast(color as Rgb, background as Rgb), text).toBeGreaterThanOrEqual(4.5);
       }
@@ -220,17 +229,64 @@ for (const locale of ["ar", "en"] as const) {
       await context.close();
     });
 
-    test("a row shifts 12px on hover, and not under reduced motion", async ({ page }) => {
+    test("a row's label shifts 12px on hover without resizing the row; not under reduced motion", async ({
+      page
+    }) => {
       for (const reducedMotion of ["no-preference", "reduce"] as const) {
         await page.emulateMedia({ reducedMotion });
-        await open(page, locale);
-        const row = education(page).locator("dl > div").nth(1);
+        // 960px (Arabic) and 1200px (English): widths where a narrower row would wrap its value.
+        await open(page, locale, locale === "ar" ? 960 : 1200);
+        const row = education(page).locator("dl > div").last();
+        const height = (await row.boundingBox())!.height;
         await row.hover();
-        await expect(row).toHaveCSS(
-          "padding-inline-start",
-          reducedMotion === "reduce" ? "0px" : "12px"
+        await expect(row.locator("dt")).toHaveCSS(
+          "translate",
+          reducedMotion === "reduce" ? "none" : locale === "ar" ? "-12px" : "12px"
         );
+        expect((await row.boundingBox())!.height).toBe(height);
       }
+    });
+
+    test("a long email wraps inside the screen", async ({ page }) => {
+      await open(page, locale, 360);
+      const link = contact(page).locator("li a").first();
+      await link.locator("bdi").evaluate((el) => {
+        el.textContent = `${"long.name.".repeat(6)}@${"subdomain.".repeat(3)}example.com`;
+      });
+      const box = (await link.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(360);
+    });
+
+    test("on paper the sections are not blank", async ({ page }) => {
+      await open(page, locale);
+      await page.emulateMedia({ media: "print" });
+      const faded = await page.evaluate(
+        () =>
+          [...document.querySelectorAll("main h2, main dt, main dd")].filter((el) => {
+            for (let node: Element | null = el; node; node = node.parentElement) {
+              if (Number(getComputedStyle(node).opacity) < 1 && !node.closest("[hidden]"))
+                return true;
+            }
+            return false;
+          }).length
+      );
+      expect(faded).toBe(0);
+    });
+
+    test("labels are drawn in the design fonts, not a system fallback", async ({ page }) => {
+      await open(page, locale);
+      const session = await page.context().newCDPSession(page);
+      await session.send("DOM.enable");
+      await session.send("CSS.enable");
+      const { root } = await session.send("DOM.getDocument");
+      const { nodeId } = await session.send("DOM.querySelector", {
+        nodeId: root.nodeId,
+        selector: "[data-education] p"
+      });
+      const { fonts } = await session.send("CSS.getPlatformFontsForNode", { nodeId });
+      expect(fonts.length).toBeGreaterThan(0);
+      for (const font of fonts) expect(font.familyName).toContain("IBM Plex");
     });
   });
 }

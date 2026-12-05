@@ -1,25 +1,27 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { fontVariables } from "@/app/fonts";
+import { StatusPage } from "@/components/site/StatusPage";
+import { Button } from "@/components/ui/Button";
 import type { AppLocale } from "@/lib/i18n/locales";
 
-// The localised 404 message, shared by src/app/global-not-found.tsx (unmatched URLs, rendered on
-// the server) and src/app/[locale]/not-found.tsx (notFound() from a page). The designed version
-// comes with the other error pages in P4-9.
+// The localised 404 (P4-9), shared by src/app/global-not-found.tsx (unmatched URLs, rendered on
+// the server) and src/app/[locale]/not-found.tsx (notFound() from a page).
 export async function NotFoundContent({ locale }: { locale: AppLocale }) {
-  const t = await getTranslations({ locale, namespace: "site.errors" });
+  const t = await getTranslations({ locale, namespace: "site" });
 
   return (
-    <main
-      className={`${fontVariables} flex min-h-screen items-center justify-center bg-paper p-6 font-body text-ink`}
+    <StatusPage
+      code="404"
+      logo={t("nav.logo")}
+      homeHref={`/${locale}`}
+      title={t("errors.notFoundTitle")}
+      body={t("errors.notFoundBody")}
     >
-      <div className="max-w-md space-y-3 text-center">
-        <h1 className="font-display text-3xl font-black">{t("notFoundTitle")}</h1>
-        <p className="text-ink-2">{t("notFoundBody")}</p>
-        <Link href={`/${locale}`} className="inline-block font-semibold text-accent underline">
-          {t("backHome")}
-        </Link>
-      </div>
-    </main>
+      <Button href={`/${locale}`} variant="ink" icon="arrow">
+        {t("errors.backHome")}
+      </Button>
+      <Button href={`/${locale}#work`} variant="ghost">
+        {t("nav.projects")}
+      </Button>
+    </StatusPage>
   );
 }

@@ -4,7 +4,7 @@ import { getProjects } from "@/lib/projects";
 import { absoluteUrl, languageAlternates, localePath } from "@/lib/seo";
 
 // /sitemap.xml (P3-3, D-027): every public page in both languages, each with its hreflang
-// alternates. The preview, dashboard and dev pages are left out (noindex). Only public projects
+// alternates. The dashboard and dev pages are left out (noindex). Only public projects
 // (row-level security, D-004). It is cached under the "projects" tag (D-029). A database error
 // throws: the last good sitemap stays cached, instead of a home-only one for an hour (A7 review).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
