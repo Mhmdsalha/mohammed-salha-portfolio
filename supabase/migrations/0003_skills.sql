@@ -4,6 +4,16 @@
 
 begin;
 
+-- 0. The old public "site-settings" bucket held contact details that the site no longer shows
+--    (D-038). Make it private now instead of waiting for the next save in the dashboard. Storage
+--    exists only on Supabase, not in the test engine.
+do $$
+begin
+  if to_regclass('storage.buckets') is not null then
+    update storage.buckets set public = false where id = 'site-settings';
+  end if;
+end $$;
+
 -- 1. A fifth category for AI skills.
 alter table public.skills drop constraint if exists skills_category_check;
 alter table public.skills add constraint skills_category_check

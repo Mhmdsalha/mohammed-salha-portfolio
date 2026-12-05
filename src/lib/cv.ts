@@ -37,7 +37,7 @@ export async function readCv(): Promise<Blob | null> {
 }
 
 /** When the current CV was uploaded and its size, for the dashboard; null without one. */
-export async function getCvInfo(): Promise<{ updatedAt: string; bytes: number } | null> {
+export async function getCvInfo(): Promise<{ updatedAt: string | null; bytes: number } | null> {
   if (!hasAdminEnv()) return null;
   const { data, error } = await createAdminClient().storage.from(BUCKET).list();
   if (error) {
@@ -47,7 +47,7 @@ export async function getCvInfo(): Promise<{ updatedAt: string; bytes: number } 
   const file = data.find((entry) => entry.name === FILE);
   if (!file) return null;
   return {
-    updatedAt: file.updated_at ?? file.created_at ?? "",
+    updatedAt: file.updated_at ?? file.created_at ?? null,
     bytes: Number(file.metadata?.size ?? 0)
   };
 }

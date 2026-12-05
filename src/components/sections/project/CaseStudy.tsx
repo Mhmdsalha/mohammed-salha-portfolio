@@ -102,7 +102,7 @@ export async function CaseStudy({
         src={project.thumbnail_url}
         alt={t("featured.screenshotAlt", { name })}
         sizes="(max-width: 1280px) 100vw, 1216px"
-        eager
+        priority
         className="mt-[clamp(28px,4vw,48px)]"
         wellClassName="aspect-video"
       />
@@ -126,9 +126,9 @@ export async function CaseStudy({
                 {t("project.highlights")}
               </h2>
               <ul className="border-t border-line">
-                {highlights.map((point) => (
+                {highlights.map((point, index) => (
                   <li
-                    key={point}
+                    key={index}
                     className="flex items-start gap-4 border-b border-line py-4 text-[17px] leading-[1.8]"
                   >
                     <span aria-hidden="true" className="mt-3 size-[7px] shrink-0 bg-accent" />

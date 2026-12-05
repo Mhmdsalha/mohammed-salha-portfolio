@@ -14,6 +14,8 @@ type BrowserFrameProps = {
   sizes: string;
   /** Load at once instead of when it scrolls near: for images visible at first paint. */
   eager?: boolean;
+  /** Also fetch it first: for the page's main image (its LCP), not for one among others. */
+  priority?: boolean;
   className?: string;
   wellClassName?: string;
 };
@@ -25,6 +27,7 @@ export function BrowserFrame({
   alt,
   sizes,
   eager = false,
+  priority = false,
   className,
   wellClassName
 }: BrowserFrameProps) {
@@ -55,7 +58,8 @@ export function BrowserFrame({
             alt={alt}
             fill
             sizes={sizes}
-            loading={eager ? "eager" : "lazy"}
+            loading={eager || priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             className="object-cover object-top"
           />
         ) : (

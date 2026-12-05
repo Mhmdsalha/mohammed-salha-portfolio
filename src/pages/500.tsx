@@ -40,7 +40,7 @@ export default function ServerErrorPage({ ar, en }: { ar: Copy; en: Copy }) {
         <Button variant="ink" onClick={() => window.location.reload()}>
           {ar.retry}
         </Button>
-        <Button href="/ar" variant="ghost">
+        <Button href="/ar" variant="ghost" native>
           {ar.backHome}
         </Button>
         <div lang="en" dir="ltr" className="mt-10 basis-full border-t border-line pt-8">
@@ -50,7 +50,7 @@ export default function ServerErrorPage({ ar, en }: { ar: Copy; en: Copy }) {
             <Button variant="ink" onClick={() => window.location.reload()}>
               {en.retry}
             </Button>
-            <Button href="/en" variant="ghost">
+            <Button href="/en" variant="ghost" native>
               {en.backHome}
             </Button>
           </div>

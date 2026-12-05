@@ -5,12 +5,14 @@ import { getCvInfo } from "@/lib/cv";
 import { requireDashboardAuth } from "@/lib/dashboard-auth";
 import { getSiteSettings } from "@/lib/site-settings";
 
-function describeCv(cv: { updatedAt: string; bytes: number }) {
+function describeCv(cv: { updatedAt: string | null; bytes: number }) {
+  const size = `Current file: ${Math.ceil(cv.bytes / 1000)} KB`;
+  if (!cv.updatedAt) return `${size}.`;
   const date = new Date(cv.updatedAt).toLocaleDateString("en-GB", {
     dateStyle: "long",
     timeZone: "Asia/Gaza"
   });
-  return `Current file: ${Math.ceil(cv.bytes / 1000)} KB, uploaded ${date}.`;
+  return `${size}, uploaded ${date}.`;
 }
 
 export default async function SettingsPage() {

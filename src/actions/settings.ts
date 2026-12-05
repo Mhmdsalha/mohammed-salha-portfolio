@@ -39,6 +39,7 @@ const field = (kind: ContactKind, message: string, host?: string) =>
       )
   );
 
+// Every save replaces all four values: a field left out of the payload is cleared, not kept.
 const settingsSchema = z.object({
   whatsapp: field(
     "whatsapp",

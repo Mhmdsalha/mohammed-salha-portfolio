@@ -109,12 +109,17 @@ describe("uploadCv", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/cv.pdf");
   });
 
+  it("accepts a real PDF that the browser sent with no type or the old one (A7 review)", async () => {
+    expect((await upload(PDF, "")).success).toBe(true);
+    expect((await upload(PDF, "application/x-pdf")).success).toBe(true);
+  });
+
   it("refuses other files, also when they claim to be a PDF, and large ones", async () => {
     expect((await upload("<html>", "text/html")).message).toMatch(/must be a PDF/);
     expect((await upload("<html>%%EOF")).message).toMatch(/not a valid PDF/);
     expect((await upload("%PDF-1.4 cut off")).message).toMatch(/not a valid PDF/);
     expect((await upload("")).message).toMatch(/Choose a PDF/);
-    expect((await upload(PDF + "x".repeat(MAX_CV_BYTES))).message).toMatch(/limit is 4 MB/);
+    expect((await upload(PDF + "x".repeat(MAX_CV_BYTES))).message).toMatch(/limit is 3 MB/);
     expect((await uploadCv(new FormData())).success).toBe(false);
     expect(mocks.upload).not.toHaveBeenCalled();
   });

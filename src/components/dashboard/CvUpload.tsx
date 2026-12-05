@@ -61,7 +61,7 @@ export function CvUpload({ current }: { current: string | null }) {
             type="file"
             accept="application/pdf"
             required
-            className="field mt-2 py-3 file:me-4 file:bg-transparent file:font-semibold"
+            className="field mt-2 py-3! file:me-4 file:bg-transparent file:font-semibold"
           />
         </label>
         <button

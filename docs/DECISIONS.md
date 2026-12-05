@@ -834,21 +834,24 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
   - A part without data is left out with its heading. The last project links on to the first.
   - An unknown slug is a 404 (acceptance).
 - **Error pages (P4-9):** one layout (`StatusPage`) for the 404s and the error boundary.
+  - Not covered: an error in `[locale]/layout.tsx` itself still gets Next's own page (no `global-error.tsx`). Backlog.
   - **`src/pages/500.tsx`:** Next does not use `error.tsx` for a page it is prerendering. A project that was never rendered, opened while the database was down, got Next's plain English "Internal Server Error" (D-029's caching had broken D-028's error page for this case). One static page in both languages covers it; `_app` and `_document` exist only for it.
   - "Try again" now asks the server again (`router.refresh()`); `reset()` alone showed the same failure.
   - **No `loading.tsx` on the public site, on purpose:** its pages are prerendered, and a loading shell would send an unknown project as 200 before `notFound()` runs. The dashboard has both `loading.tsx` and `error.tsx`.
 - **CV (D5-5, D-005, D-014):** uploaded in the dashboard into a private `cv` bucket, one file that each upload replaces.
   - `/cv.pdf` is a prerendered route, revalidated by the upload, so the next download is the new file. Without a CV it is a 404. A Storage failure throws, so the last good file stays.
-  - The file must be a PDF by its content, up to 4 MB (the plan's 5 MB does not fit in one request, D-030).
+  - The file must be a PDF by its content, up to 3 MB. Not the plan's 5 MB: `/cv.pdf` is regenerated in a Vercel Function, whose response is capped at 4.5 MB, and a binary body may be base64-encoded on the way (A7 review).
+  - **Launch order:** this version puts the CV buttons on the home page, so upload the CV on its preview deployment before promoting it, or right after. The preview and production use the same Storage. Until then the buttons lead to a 404.
   - It is `noindex`: it holds contact details. The settings page says that anyone can download it.
 - **Contact settings (D5-5):** a value is accepted exactly when `contactLinks()` can show it, and GitHub and LinkedIn must be on their own domains.
   - The phone number and the Twitter, Khamsat and Mostaql fields are removed: nothing shows them. Saving the form drops their old values from the stored file.
-  - **The `site-settings` bucket was public**, so anyone who guessed the file's URL could read it. Saving the form makes it private.
+  - **The `site-settings` bucket was public**, so anyone who guessed the file's URL could read it. `0003_skills.sql` makes it private, and so does saving the form. Save it once after launch so the old fields are dropped from the file.
+  - A save replaces all four values: a field missing from the payload is cleared.
   - Settings stay a JSON file in Storage. D-005's table would add nothing for four values.
 - **Skills data:** `supabase/migrations/0003_skills.sql` fills 25 skills from the owner's two CVs, each linked to the projects that use it. The links follow the CVs and the dependency files of the public repositories (this settles C-5 and C-6 in docs/CONTENT.md).
   - It also allows a fifth category, `ai`, which the owner asked for. Neither CV nor a repository names an AI tool, so it has no rows until the owner supplies them, and an empty category shows no tab.
   - Docker has no project, so the section's intro no longer says that every tool is tied to one.
-  - **Run it after this version is live:** the version before it fails on an unknown category.
+  - **Run it after this version is live:** the version before it fails on an unknown category. Run it soon after, since it also closes the old settings bucket.
 - **The dashboard keeps its old look** (D-021). Its CSS moved to `src/app/dashboard/dashboard.css`, which the public site does not load.
 - **Checked by hand on a production build against a local stand-in for Supabase:**
   - two CV uploads in a row, with `/cv.pdf` giving each new file at once; a renamed HTML file refused;
@@ -862,5 +865,7 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
 - Report the Windows `next-font-manifest.json` path bug upstream, or measure on Linux only (D-023).
 - Content-Security-Policy and security headers in `next.config.ts` (A1).
 - Slug redirects table if slugs ever change after publish (R9 alternative).
+- `src/app/global-error.tsx`, so an error in `[locale]/layout.tsx` gets a branded page too (A7 review of batch 1).
+- Limit project image URLs to the Supabase host and `live_url`/`github_url` to http(s) in `src/actions/projects.ts`: an image on another host makes `next/image` throw and takes down the case study (A7 review of batch 1; with D5-2/D5-3).
 - The English header overflows by 12px at 320px wide (below the 360–1920px range in PLAN), from P4-1's controls; tighten the logo or gaps if 320px becomes a target (A7 review of P4-3).
 - Watch Vercel ISR writes; if random project slugs ever drive them up, add a firewall or rate-limit rule (D-029).
