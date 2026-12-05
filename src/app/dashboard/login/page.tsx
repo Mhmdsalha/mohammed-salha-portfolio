@@ -1,5 +1,5 @@
 import { LoginForm } from "@/components/dashboard/LoginForm";
-import { Background } from "@/components/ui/Background";
+import { Background } from "@/components/dashboard/Background";
 
 export default function LoginPage() {
   return (

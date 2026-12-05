@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { updateSiteSettings } from "@/actions/settings";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { GlassCard } from "@/components/dashboard/GlassCard";
 import { SiteSettings } from "@/types";
 
 const fields: Array<{
@@ -12,14 +12,14 @@ const fields: Array<{
   placeholder: string;
   type?: string;
 }> = [
-  { name: "whatsapp", label: "WhatsApp Number", placeholder: "+970xxxxxxxxx" },
-  { name: "phone", label: "Phone Number", placeholder: "+970xxxxxxxxx" },
+  {
+    name: "whatsapp",
+    label: "WhatsApp number, with the country code",
+    placeholder: "+970 5x xxx xxxx"
+  },
   { name: "email", label: "Email", placeholder: "name@example.com", type: "email" },
   { name: "github", label: "GitHub URL", placeholder: "https://github.com/username" },
-  { name: "linkedin", label: "LinkedIn URL", placeholder: "https://linkedin.com/in/username" },
-  { name: "twitter", label: "X URL", placeholder: "https://x.com/username" },
-  { name: "khamsat", label: "Khamsat URL", placeholder: "https://khamsat.com/..." },
-  { name: "mostaql", label: "Mostaql URL", placeholder: "https://mostaql.com/..." }
+  { name: "linkedin", label: "LinkedIn URL", placeholder: "https://linkedin.com/in/username" }
 ];
 
 export function SettingsForm({ settings }: { settings: SiteSettings }) {

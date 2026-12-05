@@ -11,6 +11,7 @@ export type ErrorCopy = {
   body: string;
   retry: string;
   backHome: string;
+  logo: string;
   homeHref: string;
 };
 

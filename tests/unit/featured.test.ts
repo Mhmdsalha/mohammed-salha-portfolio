@@ -1,6 +1,6 @@
 // P4-4 (D-034): helpers behind the featured carousel's tabs and browser frame.
 import { describe, expect, it } from "vitest";
-import { displayHost, shortTitle, twoDigits } from "@/lib/featured";
+import { displayHost, shortTitle, titleParts, twoDigits } from "@/lib/featured";
 
 describe("shortTitle", () => {
   it("keeps the part before a spaced dash", () => {
@@ -8,6 +8,14 @@ describe("shortTitle", () => {
     expect(shortTitle("Saree3 POS – Point of Sale System")).toBe("Saree3 POS");
     expect(shortTitle("Al Nakhba Real Estate")).toBe("Al Nakhba Real Estate");
     expect(shortTitle("Full-Stack app")).toBe("Full-Stack app"); // an unspaced hyphen stays
+  });
+});
+
+describe("titleParts", () => {
+  it("splits the title at its first spaced dash", () => {
+    expect(titleParts("أرزاق - منصة عمل حر")).toEqual({ name: "أرزاق", rest: "منصة عمل حر" });
+    expect(titleParts("A – B - C")).toEqual({ name: "A", rest: "B - C" });
+    expect(titleParts("Al Nakhba")).toEqual({ name: "Al Nakhba", rest: "" });
   });
 });
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { GlassCard } from "@/components/dashboard/GlassCard";
 import { requireDashboardAuth } from "@/lib/dashboard-auth";
 import { getAllProjectsForAdmin } from "@/lib/admin-projects";
 

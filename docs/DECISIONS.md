@@ -791,11 +791,81 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - `tests/unit/skills-copy.test.ts` checks the real ICU plurals of the total in both languages (1, 2, 3, 11, 14, 102 tools; 1, 2, 4 areas).
   - The e2e tests now check that the ring is the accent straight after an arrow key, and that arrows count from a focused but unselected tab.
 
+## D-037 Education, contact, footer (P4-7) — Accepted (2026-12-03)
+
+- **Education** (`EducationSection`, SPEC §4.8) is copy only: a full-bleed ink block outside the page container, the two-line heading, four label/value rows in a `dl`, and the closing statement. No client JavaScript in any of the three sections.
+- **Contrast (P4-7 acceptance):** every text in the block is at least 4.5:1 on ink, read from computed colours (for the outlined word, its stroke). The accent is 3.4:1 on ink, so it is never a text colour there, only the eyebrow's bar and the underline; the closing words also have 4.5:1 on the underline they sit on.
+- **Contact values come only from the dashboard settings** (D-014). `contactLinks()` (`src/lib/contact.ts`) decides what becomes a link, in the design's order:
+  - email: a plain address only, so nothing can add `?bcc=` to the `mailto:`;
+  - WhatsApp: an international number, or a `wa.me` or WhatsApp send link; it becomes `https://wa.me/<digits>`. A local number (leading 0) has no country code and would open a dead chat, so it is left out;
+  - GitHub and LinkedIn: http(s) URLs only;
+  - the phone number and the old site's other profiles (Twitter, Khamsat, Mostaql) are never shown.
+  - A missing or unusable value has no link, rather than a dead one.
+- **"Let's talk."** opens the first link in that list: the email, as in the design, else the next one. Its accessible name adds the channel ("Let's talk. Email"). With no links at all the words stay as plain text and the row is left out.
+- **Links:** profiles and WhatsApp open in a new tab with `rel="noopener noreferrer"` and a screen-reader note, as in the carousel (D-034). Targets are 44px high. The growing underline is shared with the header (`src/components/ui/underline.ts`).
+- **Footer** (`SiteFooter`): outside `main`, so it is the page's `contentinfo`; the wordmark is decorative. The year is the one in Gaza when the page was last rendered, so with the cache of D-029 the new year can show up to about an hour late.
+- **Deviations from the design** (which is Arabic only), found by measuring at 320–1920px:
+  - the English education heading is `clamp(44px, 8vw, 110px)` and its column never shrinks below the longest word. At the Arabic size "Engineering" ran over the rows at 1280px and past the screen at 320px;
+  - the wordmark's minimum is 40px, not 56px (SPEC §2): the Arabic name was cut off on phones. English is `clamp(32px, 9.5vw, 150px)`, its name being longer;
+  - the stack value is a `<bdi dir="ltr">` inside its `dd`, so when it wraps under its label on Arabic phones it stays on the right.
+- **Mock settings** (`src/data/mock-settings.ts`) now hold reserved example values instead of blanks, so the section can be built and tested without a database. They are used only where mock data is allowed (D-029), and the old home page shows them there too.
+- **The marquee band (SPEC §4.4) had no ticket.** It was placed with P4-10 (D-038).
+- **Tests:**
+  - `tests/unit/contact.test.ts`: the order, the WhatsApp forms, unsafe and unusable values, what is never shown.
+  - `tests/unit/contact-section.test.tsx`: the big link without an email, no links at all, the footer's year at the turn of the year in Gaza.
+  - `e2e/closing.spec.ts` (32, both directions): contrast of every text on the block; structure and full bleed; every header link has its section; link targets, names and heights; the underline on hover and focus; the footer; the giant words inside the screen and clear of the rows at seven widths; no overflow at 360px; axe; the row shift, and none under reduced motion.
+- **A7 review of #22 (no blockers; contrast confirmed, 4.68:1 or more everywhere; fixed in the D-038 branch):**
+  - The WhatsApp number was made of every digit in the value, so a link with a query or a number with a note could open a stranger's chat. Only the number itself is read now, from the number or from the link's own field. Arabic-Indic digits, `(0)` and `+970 0…` are understood. A bare number under 11 digits is taken as local and left out.
+  - Content behind `reveal-on-scroll` printed blank (on main too). The utility applies to screens only.
+  - The 12px hover padding narrowed an education row and could wrap its value. Only the label moves now.
+  - Arabic text in `font-label` was drawn in Arial, next/font's fallback for Plex Mono, which came before Plex Arabic. The fallback is off.
+  - The contrast test ignored opacity, and a long email had no test. Both added, with tests for print, the label fonts and the row height.
+  - The design export held a personal email address. It is replaced, but stays in the git history.
+
+## D-038 Launch batch: case study, error pages, CV and settings, skills data, home page swap (P4-8, P4-9, P4-10, D5-5) — Accepted (2026-12-03)
+
+The owner asked for several tickets per PR to launch sooner. This batch also includes the P4-7 branch (#22) with its review fixes.
+
+- **Home page (P4-10):** `/ar` and `/en` are the new design. The preview route, the old sections and their components, the old CSS, the local fonts, JetBrains Mono and `mohammed-avatar-hero.png` are gone; `public/` is about 170 KB. `fontVariables` is on `<html>` in each root layout. Metadata and the ProfilePage JSON-LD are unchanged (D-027).
+- **Marquee (SPEC §4.4):** placed between the spec strip and the projects, as in the design (`StackMarquee`).
+- **Case study (P4-8):** the design has no page for it, so `CaseStudy` uses the design's parts: the browser frame (now shared with the carousel), pills, highlights, stack chips and the archive's large type.
+  - The title is split at its dash: the short name large, the rest under it.
+  - Gallery pictures are contained, not cropped, and link to the full image. The cover is not repeated.
+  - A part without data is left out with its heading. The last project links on to the first.
+  - An unknown slug is a 404 (acceptance).
+- **Error pages (P4-9):** one layout (`StatusPage`) for the 404s and the error boundary.
+  - Not covered: an error in `[locale]/layout.tsx` itself still gets Next's own page (no `global-error.tsx`). Backlog.
+  - **`src/pages/500.tsx`:** Next does not use `error.tsx` for a page it is prerendering. A project that was never rendered, opened while the database was down, got Next's plain English "Internal Server Error" (D-029's caching had broken D-028's error page for this case). One static page in both languages covers it; `_app` and `_document` exist only for it.
+  - "Try again" now asks the server again (`router.refresh()`); `reset()` alone showed the same failure.
+  - **No `loading.tsx` on the public site, on purpose:** its pages are prerendered, and a loading shell would send an unknown project as 200 before `notFound()` runs. The dashboard has both `loading.tsx` and `error.tsx`.
+- **CV (D5-5, D-005, D-014):** uploaded in the dashboard into a private `cv` bucket, one file that each upload replaces.
+  - `/cv.pdf` is a prerendered route, revalidated by the upload, so the next download is the new file. Without a CV it is a 404. A Storage failure throws, so the last good file stays.
+  - The file must be a PDF by its content, up to 3 MB. Not the plan's 5 MB: `/cv.pdf` is regenerated in a Vercel Function, whose response is capped at 4.5 MB, and a binary body may be base64-encoded on the way (A7 review).
+  - **Launch order:** this version puts the CV buttons on the home page, so upload the CV on its preview deployment before promoting it, or right after. The preview and production use the same Storage. Until then the buttons lead to a 404.
+  - It is `noindex`: it holds contact details. The settings page says that anyone can download it.
+- **Contact settings (D5-5):** a value is accepted exactly when `contactLinks()` can show it, and GitHub and LinkedIn must be on their own domains.
+  - The phone number and the Twitter, Khamsat and Mostaql fields are removed: nothing shows them. Saving the form drops their old values from the stored file.
+  - **The `site-settings` bucket was public**, so anyone who guessed the file's URL could read it. `0003_skills.sql` makes it private, and so does saving the form. Save it once after launch so the old fields are dropped from the file.
+  - A save replaces all four values: a field missing from the payload is cleared.
+  - Settings stay a JSON file in Storage. D-005's table would add nothing for four values.
+- **Skills data:** `supabase/migrations/0003_skills.sql` fills 25 skills from the owner's two CVs, each linked to the projects that use it. The links follow the CVs and the dependency files of the public repositories (this settles C-5 and C-6 in docs/CONTENT.md).
+  - It also allows a fifth category, `ai`, which the owner asked for. Neither CV nor a repository names an AI tool, so it has no rows until the owner supplies them, and an empty category shows no tab.
+  - Docker has no project, so the section's intro no longer says that every tool is tied to one.
+  - **Run it after this version is live:** the version before it fails on an unknown category. Run it soon after, since it also closes the old settings bucket.
+- **The dashboard keeps its old look** (D-021). Its CSS moved to `src/app/dashboard/dashboard.css`, which the public site does not load.
+- **Checked by hand on a production build against a local stand-in for Supabase:**
+  - two CV uploads in a row, with `/cv.pdf` giving each new file at once; a renamed HTML file refused;
+  - saved settings on the home page at once, and the bucket turned private;
+  - with the database down: the home page and the CV stay up from the cache, a project never rendered before shows the 500 page without mock data, and "try again" opens it once the database is back (6 of 6 tries). That first 500 takes about 14 s, because supabase-js retries a failed read; kept, since it also hides short outages.
+- **Tests:** `e2e/case-study.spec.ts`; `tests/unit/settings-and-cv.test.ts`; `tests/unit/server-error-page.test.tsx` (no URL reaches the 500 page: the middleware sends `/500` to `/ar/500`); `tests/unit/db/skills-sql.test.ts` runs the migration in a real Postgres engine, twice. The section specs now run on `/ar` and `/en`.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
 - Report the Windows `next-font-manifest.json` path bug upstream, or measure on Linux only (D-023).
 - Content-Security-Policy and security headers in `next.config.ts` (A1).
 - Slug redirects table if slugs ever change after publish (R9 alternative).
+- `src/app/global-error.tsx`, so an error in `[locale]/layout.tsx` gets a branded page too (A7 review of batch 1).
+- Limit project image URLs to the Supabase host and `live_url`/`github_url` to http(s) in `src/actions/projects.ts`: an image on another host makes `next/image` throw and takes down the case study (A7 review of batch 1; with D5-2/D5-3).
 - The English header overflows by 12px at 320px wide (below the 360–1920px range in PLAN), from P4-1's controls; tighten the logo or gaps if 320px becomes a target (A7 review of P4-3).
 - Watch Vercel ISR writes; if random project slugs ever drive them up, add a firewall or rate-limit rule (D-029).

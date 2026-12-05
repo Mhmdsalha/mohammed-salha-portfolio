@@ -1,8 +1,10 @@
 import { unstable_cache } from "next/cache";
+import { mockSiteSettings } from "@/data/mock-settings";
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS } from "@/lib/cache-tags";
 import { mockDataAllowed } from "@/lib/mock-data";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { SiteSettings } from "@/types";
+import { ensurePrivateBucket, isStorageNotFound } from "@/lib/supabase/storage";
+import type { SiteSettings } from "@/types";
 
 const bucketName = "site-settings";
 const filePath = "settings.json";
@@ -10,20 +12,20 @@ const filePath = "settings.json";
 export function getDefaultSiteSettings(): SiteSettings {
   return {
     whatsapp: "",
-    phone: "",
     email: "",
     github: "",
-    linkedin: "",
-    twitter: "",
-    khamsat: "",
-    mostaql: ""
+    linkedin: ""
   };
 }
 
+/** Only the known fields: files saved before D5-5 also hold a phone number and old profiles. */
 function mergeSettings(value: Partial<SiteSettings> | null | undefined): SiteSettings {
+  const defaults = getDefaultSiteSettings();
   return {
-    ...getDefaultSiteSettings(),
-    ...(value ?? {})
+    whatsapp: value?.whatsapp ?? defaults.whatsapp,
+    email: value?.email ?? defaults.email,
+    github: value?.github ?? defaults.github,
+    linkedin: value?.linkedin ?? defaults.linkedin
   };
 }
 
@@ -36,7 +38,7 @@ const readSiteSettings = unstable_cache(
     const supabase = createAdminClient();
     const { data, error } = await supabase.storage.from(bucketName).download(filePath);
     if (error) {
-      if (isNotFound(error)) return getDefaultSiteSettings();
+      if (isStorageNotFound(error)) return getDefaultSiteSettings();
       throw new Error("Could not load the site settings from Supabase Storage.", { cause: error });
     }
     return mergeSettings(JSON.parse(await data.text()) as Partial<SiteSettings>);
@@ -45,52 +47,25 @@ const readSiteSettings = unstable_cache(
   { tags: [CACHE_TAGS.settings], revalidate: CACHE_REVALIDATE_SECONDS }
 );
 
-/** Storage answers a missing file or bucket with HTTP 400 and `statusCode: "404"`. */
-function isNotFound(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "statusCode" in error &&
-    String((error as { statusCode: unknown }).statusCode) === "404"
-  );
-}
-
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    if (mockDataAllowed()) return getDefaultSiteSettings();
+    if (mockDataAllowed()) return mockSiteSettings;
     throw new Error("The Supabase admin environment variables are not set.");
   }
   return readSiteSettings();
 }
 
 export async function saveSiteSettings(settings: SiteSettings) {
-  const supabase = createAdminClient();
-  const { data: buckets, error: listError } = await supabase.storage.listBuckets();
-
-  if (listError) {
-    throw listError;
-  }
-
-  const exists = buckets.some((bucket) => bucket.name === bucketName);
-  if (!exists) {
-    const { error: createError } = await supabase.storage.createBucket(bucketName, {
-      public: true,
-      fileSizeLimit: 1024 * 20,
-      allowedMimeTypes: ["application/json"]
-    });
-
-    if (createError) {
-      throw createError;
-    }
-  }
-
-  const body = JSON.stringify(settings, null, 2);
-  const { error } = await supabase.storage.from(bucketName).upload(filePath, body, {
-    contentType: "application/json",
-    upsert: true
+  // Private: the site reads the file with the service key. The bucket was public until D5-5, so
+  // anyone who guessed its URL could read the stored contact details, shown on the site or not.
+  await ensurePrivateBucket(bucketName, {
+    fileSizeLimit: 1024 * 20,
+    allowedMimeTypes: ["application/json"]
   });
 
-  if (error) {
-    throw error;
-  }
+  const body = JSON.stringify(settings, null, 2);
+  const { error } = await createAdminClient()
+    .storage.from(bucketName)
+    .upload(filePath, body, { contentType: "application/json", upsert: true });
+  if (error) throw error;
 }

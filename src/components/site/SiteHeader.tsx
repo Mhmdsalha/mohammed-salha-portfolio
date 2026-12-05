@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { MobileMenu } from "@/components/site/MobileMenu";
 import { Button } from "@/components/ui/Button";
 import { FOCUS_RING } from "@/components/ui/focus";
+import { UNDERLINE_LINK } from "@/components/ui/underline";
 import { type AppLocale, otherLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/seo";
 
@@ -19,18 +20,17 @@ const SECTIONS = [
   ["contact", "contact"]
 ] as const;
 
-/** The CV file, served once D5-5 lets the dashboard upload it. */
+/** The CV uploaded in the dashboard settings (src/app/cv.pdf/route.ts). */
 export const CV_HREF = "/cv.pdf";
 
 type SiteHeaderProps = {
   locale: AppLocale;
-  /** The page holding the sections the links jump to: `/{locale}` (the preview until P4-10). */
-  homePath: string;
   /** The current page without its locale (e.g. "/" or "/projects/x"), for the language switch. */
   currentPath: string;
 };
 
-export async function SiteHeader({ locale, homePath, currentPath }: SiteHeaderProps) {
+export async function SiteHeader({ locale, currentPath }: SiteHeaderProps) {
+  const homePath = `/${locale}`; // holds the sections the links jump to
   const t = await getTranslations({ locale, namespace: "site.nav" });
   const other = otherLocale(locale);
   const switchHref = localePath(other, currentPath);
@@ -67,7 +67,7 @@ export async function SiteHeader({ locale, homePath, currentPath }: SiteHeaderPr
               <a
                 key={link.href}
                 href={link.href}
-                className={`${FOCUS_RING} bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_2px] bg-no-repeat pb-[3px] [background-position:100%_100%] hover:bg-[length:100%_2px] focus-visible:bg-[length:100%_2px] ltr:[background-position:0_100%] motion-safe:transition-[background-size] motion-safe:duration-[400ms] motion-safe:ease-reveal`}
+                className={`pb-[3px] ${UNDERLINE_LINK} ${FOCUS_RING}`}
               >
                 {link.label}
               </a>

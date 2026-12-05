@@ -10,7 +10,7 @@ const ADVANCE_MS = 6500;
 
 async function open(page: Page, locale: "ar" | "en", width = 1280) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+  await page.goto(`/${locale}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await page.mouse.move(0, 0); // away from the section, so the mouse does not pause autoplay
 }
@@ -252,7 +252,7 @@ for (const locale of ["ar", "en"] as const) {
   test(`${locale}: fits at 360px and has no serious accessibility issues`, async ({ page }) => {
     // Measured during the slide's entrance too, when its copy starts 48px past the inline end.
     await page.setViewportSize({ width: 360, height: 900 });
-    await page.goto(`/${locale}/preview`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/${locale}`, { waitUntil: "domcontentloaded" });
     for (let i = 0; i < 8; i++) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         360
@@ -286,7 +286,7 @@ test.describe("on a touch phone", () => {
 
   for (const locale of ["ar", "en"] as const) {
     test(`${locale}: a swipe toward the line start shows the next slide`, async ({ page }) => {
-      await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+      await page.goto(`/${locale}`, { waitUntil: "load" });
       // Stop rotation first, so autoplay cannot move between reading the slide and swiping.
       await toggle(page).tap();
       await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
@@ -305,7 +305,7 @@ test.describe("on a touch phone", () => {
       page
     }) => {
       test.slow();
-      await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+      await page.goto(`/${locale}`, { waitUntil: "load" });
       const title = page.locator("[data-featured] [data-shown] h3");
       await title.scrollIntoViewIfNeeded();
       await title.tap();

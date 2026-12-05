@@ -1,5 +1,5 @@
 // P4-3 acceptance (D-033): "One column below 560 px; clock hydrates without mismatch warnings",
-// in both directions, on the preview route.
+// in both directions, on the home page.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -12,7 +12,7 @@ const gazaAt = (ms: number) =>
 
 async function open(page: Page, locale: "ar" | "en", width: number) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+  await page.goto(`/${locale}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -97,7 +97,7 @@ for (const locale of ["ar", "en"] as const) {
       request
     }) => {
       // The server's HTML has a hidden placeholder and no <time> yet (SPEC V-5, R1).
-      const html = await (await request.get(`/${locale}/preview`)).text();
+      const html = await (await request.get(`/${locale}`)).text();
       expect(html).toMatch(
         /<span aria-hidden="true" data-gaza-clock-placeholder[^>]*>--:--<\/span>/
       );

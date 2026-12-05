@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { createProject, updateProject, uploadProjectImages } from "@/actions/projects";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { GlassCard } from "@/components/dashboard/GlassCard";
 import { ImageUploader } from "@/components/dashboard/ImageUploader";
 import { checkFilesBeforeUpload } from "@/lib/images/rules";
 import { PROJECT_CATEGORIES, Project, ProjectFormValues } from "@/types";

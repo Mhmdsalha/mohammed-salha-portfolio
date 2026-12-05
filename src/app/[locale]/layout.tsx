@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import "@/app/globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { legacyMono } from "@/app/fonts";
+import { fontVariables } from "@/app/fonts";
 import { ErrorCopyProvider } from "@/components/site/ErrorCopy";
-import { Background } from "@/components/ui/Background";
 import { LOCALES, dirOf, isLocale } from "@/lib/i18n/locales";
 import { defaultOgImage, siteUrl, socialMetadata } from "@/lib/seo";
 
@@ -63,19 +62,21 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  const errors = await getTranslations({ locale, namespace: "site.errors" });
+  const [errors, nav] = await Promise.all([
+    getTranslations({ locale, namespace: "site.errors" }),
+    getTranslations({ locale, namespace: "site.nav" })
+  ]);
 
   return (
-    <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning>
-      <body className={legacyMono.variable}>
-        {/* Old site's backdrop; the new pages paint over it until P4-10 removes it. */}
-        <Background />
+    <html lang={locale} dir={dirOf(locale)} className={fontVariables} suppressHydrationWarning>
+      <body className="font-body">
         <ErrorCopyProvider
           copy={{
             title: errors("errorTitle"),
             body: errors("errorBody"),
             retry: errors("retry"),
             backHome: errors("backHome"),
+            logo: nav("logo"),
             homeHref: `/${locale}`
           }}
         >

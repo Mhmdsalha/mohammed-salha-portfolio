@@ -1,6 +1,7 @@
 import Image from "next/image";
 import clsx from "clsx";
 import { getTranslations } from "next-intl/server";
+import { CV_HREF } from "@/components/site/SiteHeader";
 import { Button } from "@/components/ui/Button";
 import { LineReveal } from "@/components/ui/LineReveal";
 import type { Locale } from "@/types";
@@ -89,8 +90,7 @@ export async function Hero({ locale }: { locale: Locale }) {
           <Button href="#featured" icon="arrow">
             {t("ctaProjects")}
           </Button>
-          {/* /cv.pdf is served once the dashboard CV upload exists (D5-5). */}
-          <Button href="/cv.pdf" variant="ghost" download>
+          <Button href={CV_HREF} variant="ghost" download>
             {t("ctaCv")}
           </Button>
         </div>

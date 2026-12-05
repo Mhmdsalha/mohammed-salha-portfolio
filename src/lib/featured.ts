@@ -9,6 +9,22 @@ export function shortTitle(title: string): string {
   return title.split(/\s+[-–—]\s+/)[0]!.trim();
 }
 
+/**
+ * The title split at that dash, for the case-study heading: the short name in display type and the
+ * rest under it. `rest` is empty for a title without a dash.
+ */
+export function titleParts(title: string): { name: string; rest: string } {
+  const name = shortTitle(title);
+  return {
+    name,
+    rest: title
+      .trim()
+      .slice(name.length)
+      .replace(/^\s+[-–—]\s+/, "")
+      .trim()
+  };
+}
+
 /** The host of a project's live URL for the browser-frame bar, e.g. "arzaq-ps.vercel.app". */
 export function displayHost(url: string | null): string | null {
   if (!url) return null;

@@ -103,10 +103,8 @@ test("icons and share cards are served", async ({ request }) => {
   }
 });
 
-test("the preview and dashboard stay out of the index and claim no page URL", async ({
-  request
-}) => {
-  for (const path of ["/ar/preview", "/dashboard/login"]) {
+test("the dashboard stays out of the index and claims no page URL", async ({ request }) => {
+  for (const path of ["/dashboard/login"]) {
     const html = await (await request.get(path)).text();
     expect(meta(html, "robots"), path).toContain("noindex");
     expect(html, path).not.toMatch(/<link rel="canonical"/);

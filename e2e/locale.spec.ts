@@ -10,8 +10,6 @@ test("the server sends <html lang dir> for each locale (curl-level)", async ({ r
   for (const [path, lang, dir] of [
     ["/ar", "ar", "rtl"],
     ["/en", "en", "ltr"],
-    ["/ar/preview", "ar", "rtl"],
-    ["/en/preview", "en", "ltr"],
     ["/dashboard/login", "en", "ltr"]
   ] as const) {
     const response = await request.get(path);
@@ -45,7 +43,7 @@ test("an unmatched URL is a localised 404 rendered on the server", async ({ requ
     expect(response.status(), path).toBe(404);
     const html = await response.text();
     expect(htmlAttrs(html), path).toEqual({ lang, dir });
-    expect(html, path).toContain(`<h1 class="font-display text-3xl font-black">${title}</h1>`);
+    expect(html, path).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
     expect(html, path).toContain(`<title>${title}</title>`);
   }
 });

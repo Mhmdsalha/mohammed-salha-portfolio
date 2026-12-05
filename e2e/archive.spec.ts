@@ -1,5 +1,5 @@
 // P4-5 acceptance (D-035): "Archive: all projects with a github_url, hover fill, link to case
-// study. Projects without a GitHub URL never render." Both directions, on the preview route, with
+// study. Projects without a GitHub URL never render." Both directions, on the home page, with
 // the mock projects (all three have a repository; the filter itself is unit-tested).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -9,7 +9,7 @@ const SLUGS = ["al-nakhba-real-estate", "arzaq-marketplace", "saree3-pos"];
 
 async function open(page: Page, locale: "ar" | "en", width = 1280) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto(`/${locale}/preview`, { waitUntil: "load" });
+  await page.goto(`/${locale}`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   // Rows fade in as they scroll into view; bring the whole list in before measuring.
   await page.locator("[data-archive] ul").scrollIntoViewIfNeeded();

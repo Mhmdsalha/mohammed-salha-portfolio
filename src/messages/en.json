@@ -156,13 +156,14 @@
       "eyebrow": "Skills",
       "title": "The tools",
       "outlined": "I work with",
-      "intro": "Every tool here is tied to a real project I used it in.",
+      "intro": "Tools I have worked with, each with the projects it was used in.",
       "tablistLabel": "Skill areas",
       "categories": {
         "frontend": "Front end",
         "backend": "Back end & servers",
         "database": "Databases",
-        "infra": "Infrastructure & deployment"
+        "infra": "Infrastructure & deployment",
+        "ai": "AI engineering"
       },
       "total": "{count, plural, one {tool} other {tools and technologies}} across {areas, plural, one {# area} other {# areas}}",
       "usedIn": "Used in: {projects}"
@@ -206,7 +207,8 @@
       "highlights": "Highlights",
       "stack": "Stack",
       "gallery": "Gallery",
-      "galleryImageAlt": "Screenshot {index} of {name}"
+      "galleryImageAlt": "Screenshot {index} of {name}",
+      "next": "Next project"
     }
   }
 }
