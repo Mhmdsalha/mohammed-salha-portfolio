@@ -6,7 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { mockSkills } from "../src/data/mock-skills";
 
-const CATEGORIES = ["frontend", "backend", "database", "infra"] as const;
+const CATEGORIES = ["frontend", "backend", "database", "infra", "ai"] as const;
+const LAST = CATEGORIES.length - 1;
 const EXPECTED_COUNTS = CATEGORIES.map(
   (category) => mockSkills.filter((skill) => skill.category === category).length
 );
@@ -50,8 +51,8 @@ for (const locale of ["ar", "en"] as const) {
         "aria-orientation",
         "vertical"
       );
-      await expect(tabs(page)).toHaveCount(4);
-      await expect(section(page).locator("[role=tabpanel]")).toHaveCount(4);
+      await expect(tabs(page)).toHaveCount(CATEGORIES.length);
+      await expect(section(page).locator("[role=tabpanel]")).toHaveCount(CATEGORIES.length);
 
       for (const [index, expected] of EXPECTED_COUNTS.entries()) {
         await tabs(page).nth(index).click();
@@ -63,8 +64,8 @@ for (const locale of ["ar", "en"] as const) {
       const total = EXPECTED_COUNTS.reduce((a, b) => a + b, 0);
       await expect(section(page).locator("[data-skills-total]")).toHaveText(
         locale === "ar"
-          ? `${total}أداةً وتقنية عبر 4 مجالات`
-          : `${total}tools and technologies across 4 areas`
+          ? `${total}أداةً وتقنية عبر ${CATEGORIES.length} مجالات`
+          : `${total}tools and technologies across ${CATEGORIES.length} areas`
       );
     });
 
@@ -95,11 +96,11 @@ for (const locale of ["ar", "en"] as const) {
       await expect(tab(0)).toHaveAttribute("tabindex", "-1");
       await expect(shownTiles(page)).toHaveCount(EXPECTED_COUNTS[1]!);
       await page.keyboard.press("End");
-      await expect(tab(3)).toBeFocused();
+      await expect(tab(LAST)).toBeFocused();
       await page.keyboard.press("ArrowDown"); // wraps
       await expect(tab(0)).toBeFocused();
       await page.keyboard.press("ArrowUp"); // wraps back
-      await expect(tab(3)).toBeFocused();
+      await expect(tab(LAST)).toBeFocused();
       await page.keyboard.press("Home");
       await expect(tab(0)).toHaveAttribute("aria-selected", "true");
       // Left and Right do nothing in a vertical tablist.
