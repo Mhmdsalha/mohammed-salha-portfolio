@@ -45,7 +45,13 @@ insert into public.skills (name, abbr, category, order_num) values
   ('Vercel',         'Vc',  'infra',    2),
   ('Cloudflare R2',  'R2',  'infra',    3),
   ('Docker',         'Dk',  'infra',    4),
-  ('Unit testing',   'UT',  'infra',    5)
+  ('Unit testing',   'UT',  'infra',    5),
+  -- AI tools the owner uses day to day (owner's request); no project lists them.
+  ('ChatGPT',                 'GPT', 'ai', 1),
+  ('Claude',                  'Cl',  'ai', 2),
+  ('Claude Code',             'CC',  'ai', 3),
+  ('Prompt engineering',      'PE',  'ai', 4),
+  ('AI-assisted development', 'AI',  'ai', 5)
 on conflict (name) do update
   set abbr = excluded.abbr, category = excluded.category, order_num = excluded.order_num;
 

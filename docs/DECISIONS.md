@@ -848,8 +848,8 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
   - **The `site-settings` bucket was public**, so anyone who guessed the file's URL could read it. `0003_skills.sql` makes it private, and so does saving the form. Save it once after launch so the old fields are dropped from the file.
   - A save replaces all four values: a field missing from the payload is cleared.
   - Settings stay a JSON file in Storage. D-005's table would add nothing for four values.
-- **Skills data:** `supabase/migrations/0003_skills.sql` fills 25 skills from the owner's two CVs, each linked to the projects that use it. The links follow the CVs and the dependency files of the public repositories (this settles C-5 and C-6 in docs/CONTENT.md).
-  - It also allows a fifth category, `ai`, which the owner asked for. Neither CV nor a repository names an AI tool, so it has no rows until the owner supplies them, and an empty category shows no tab.
+- **Skills data:** `supabase/migrations/0003_skills.sql` fills 25 skills from the owner's two CVs, each linked to the projects that use it, and 5 AI tools. The links follow the CVs and the dependency files of the public repositories (this settles C-5 and C-6 in docs/CONTENT.md).
+  - It also allows a fifth category, `ai`, which the owner asked for. Neither CV nor a repository names an AI tool; the owner asked for the AI tools they use, so it lists ChatGPT, Claude, Claude Code, prompt engineering and AI-assisted development, with no project links. It leaves out AI APIs and ML libraries (OpenAI API, LangChain, PyTorch…) until a project uses them. An empty category shows no tab.
   - Docker has no project, so the section's intro no longer says that every tool is tied to one.
   - **Run it after this version is live:** the version before it fails on an unknown category. Run it soon after, since it also closes the old settings bucket.
 - **The dashboard keeps its old look** (D-021). Its CSS moved to `src/app/dashboard/dashboard.css`, which the public site does not load.
