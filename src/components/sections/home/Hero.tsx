@@ -96,10 +96,12 @@ export async function Hero({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="flex flex-[1_1_380px] justify-center">
+      {/* Top-aligned and capped by the screen's height, so the whole circle shows on the first screen
+          of a short laptop too (owner's request): centred beside the taller text it fell below it. self-end is the top here: the row wraps in reverse. */}
+      <div className="flex flex-[1_1_380px] justify-center self-end">
         <div
           data-hero-portrait
-          className="relative aspect-square w-[clamp(280px,40vw,580px)] max-w-full"
+          className="relative aspect-square w-[max(240px,min(clamp(280px,40vw,580px),calc(100svh-210px)))] max-w-full"
         >
           {/* Rotating text ring and dashed ring: decoration only. Their square SVGs are clipped to a
               circle: while they turn, the corners would otherwise poke out and cause sideways
