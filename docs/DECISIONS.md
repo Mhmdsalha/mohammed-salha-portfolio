@@ -852,6 +852,8 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
   - It also allows a fifth category, `ai`, which the owner asked for. Neither CV nor a repository names an AI tool; the owner asked for the AI tools they use, so it lists ChatGPT, Claude, Claude Code, prompt engineering and AI-assisted development, with no project links. It leaves out AI APIs and ML libraries (OpenAI API, LangChain, PyTorch…) until a project uses them. An empty category shows no tab.
   - Docker has no project, so the section's intro no longer says that every tool is tied to one.
   - **Run it after this version is live:** the version before it fails on an unknown category. Run it soon after, since it also closes the old settings bucket.
+  - **Applied on production on 2026-12-09** in the Supabase SQL editor, after #25 went live. A read-back gave 30 skills (5 in `ai`), 52 project links and a private `site-settings` bucket. The live `/ar` and `/en` show the AI tab.
+  - **The old file's public URL still answers from the Storage CDN's cache** (checked 2026-12-11), though the bucket is private and an uncached request gets a 400. Saving the settings form overwrites the file, which should replace the cached copy; check the URL again after that save.
 - **The dashboard keeps its old look** (D-021). Its CSS moved to `src/app/dashboard/dashboard.css`, which the public site does not load.
 - **Checked by hand on a production build against a local stand-in for Supabase:**
   - two CV uploads in a row, with `/cv.pdf` giving each new file at once; a renamed HTML file refused;
