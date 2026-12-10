@@ -8,6 +8,7 @@ import { uploadProjectImages } from "@/actions/projects";
 import { move } from "@/components/dashboard/FormParts";
 import { ACCEPTED_IMAGE_MIME, checkFilesBeforeUpload } from "@/lib/images/rules";
 import { MAX_GALLERY_IMAGES, SLUG_PATTERN } from "@/lib/project-schema";
+import { createUploadQueue } from "@/lib/upload-queue";
 
 type Upload = {
   key: string;
@@ -47,7 +48,6 @@ export function ImageManager({
   // The latest value, for uploads that finish after other changes.
   const latest = useRef(value);
   latest.current = value;
-  const active = useRef(0);
 
   const busy = uploads.some((upload) => upload.status !== "failed");
   useEffect(() => onBusyChange(busy), [busy, onBusyChange]);
@@ -65,17 +65,6 @@ export function ImageManager({
         ? current.filter((upload) => upload.key !== key)
         : current.map((upload) => (upload.key === key ? { ...upload, ...change } : upload))
     );
-
-  const startNext = (queue: Upload[]) => {
-    while (active.current < PARALLEL_UPLOADS && queue.length > 0) {
-      const upload = queue.shift()!;
-      active.current += 1;
-      void run(upload).finally(() => {
-        active.current -= 1;
-        startNext(queue);
-      });
-    }
-  };
 
   const run = async (upload: Upload) => {
     update(upload.key, { status: "uploading", message: undefined });
@@ -103,6 +92,13 @@ export function ImageManager({
     update(upload.key, null);
   };
 
+  // One queue for every drop and retry, so a later file never waits forever (A7 review). The
+  // queue lives as long as the manager; it calls the latest `run`, which sees the current slug.
+  const runRef = useRef(run);
+  runRef.current = run;
+  const queue = useRef<ReturnType<typeof createUploadQueue<Upload>> | null>(null);
+  queue.current ??= createUploadQueue<Upload>(PARALLEL_UPLOADS, (upload) => runRef.current(upload));
+
   const addFiles = (files: File[]) => {
     if (files.length === 0) return;
     if (!SLUG_PATTERN.test(slug)) {
@@ -128,10 +124,13 @@ export function ImageManager({
     }
     if (accepted.length === 0) return;
     setUploads((current) => [...current, ...accepted]);
-    startNext([...accepted]);
+    queue.current!.add(...accepted);
   };
 
-  const retry = (upload: Upload) => startNext([upload]);
+  const retry = (upload: Upload) => {
+    update(upload.key, { status: "waiting", message: undefined });
+    queue.current!.add(upload);
+  };
 
   const setGallery = (gallery: string[]) => onChange({ ...value, gallery });
   const makeCover = (index: number) => {

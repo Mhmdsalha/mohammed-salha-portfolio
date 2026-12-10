@@ -24,7 +24,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {children}
             </main>
           </div>
-          <Toaster richColors position="bottom-right" />
+          {/* Dark: the light rich colours fail WCAG AA contrast on the error toast (A7 review, D5-6). */}
+          <Toaster richColors theme="dark" position="bottom-right" />
         </div>
       </body>
     </html>

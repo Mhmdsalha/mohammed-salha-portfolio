@@ -150,6 +150,8 @@ export type ActionResult = {
   message: string;
   /** Errors by field name, each in English then Arabic (D5-2). */
   fieldErrors?: Record<string, string[]>;
+  /** Saved, but a later step failed: the form stays and shows a warning (A7 review). */
+  warning?: true;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -287,8 +289,9 @@ export async function createProject(data: unknown): Promise<ActionResult & { id?
     console.error("createProject: project saved, skills not linked", skillsError);
     return {
       success: true,
+      warning: true,
       id: row.id,
-      message: "Project created, but its skills could not be linked. Open it and save again."
+      message: "Project created, but its skills could not be linked. Save again."
     };
   }
   return { success: true, id: row.id, message: "Project created." };
@@ -301,6 +304,7 @@ export async function updateProject(id: string, data: unknown): Promise<ActionRe
   const parsed = parseProject(data);
   if (parsed.failure) return parsed.failure;
 
+  if (typeof id !== "string") return { success: false, message: "Project not found." };
   if (id.startsWith("mock-") || !hasAdminEnv()) {
     return {
       success: true,
@@ -342,6 +346,7 @@ export async function updateProject(id: string, data: unknown): Promise<ActionRe
     console.error("updateProject: project saved, skills not updated", skillsError);
     return {
       success: true,
+      warning: true,
       message: "Project saved, but its skills could not be updated. Save again."
     };
   }
@@ -368,7 +373,11 @@ export async function setProjectFlag(
   const denied = await requireAdmin();
   if (denied) return denied;
 
-  if ((flag !== "published" && flag !== "featured") || typeof value !== "boolean") {
+  if (
+    typeof id !== "string" ||
+    (flag !== "published" && flag !== "featured") ||
+    typeof value !== "boolean"
+  ) {
     return { success: false, message: "Unknown change." };
   }
   if (id.startsWith("mock-") || !hasAdminEnv()) {
@@ -441,7 +450,10 @@ export async function reorderProjects(
   ) {
     return { success: false, message: "The new order is not valid." };
   }
-  if (!hasAdminEnv() || ids.some((id) => String(id).startsWith("mock-"))) {
+  if (ids.some((id) => typeof id !== "string")) {
+    return { success: false, message: "The new order is not valid." };
+  }
+  if (!hasAdminEnv() || ids.some((id) => id.startsWith("mock-"))) {
     return { success: true, message: "Order simulated locally." };
   }
   if (ids.some((id) => !UUID.test(id))) {
@@ -468,6 +480,8 @@ export async function reorderProjects(
 export async function deleteProject(id: string) {
   const denied = await requireAdmin();
   if (denied) return denied;
+
+  if (typeof id !== "string") return { success: false, message: "Project not found." };
 
   if (id.startsWith("mock-")) {
     return {

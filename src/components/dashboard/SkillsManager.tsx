@@ -49,7 +49,7 @@ export function SkillsManager({ skills }: { skills: Skill[] }) {
     const list = inCategory(category);
     const next = move(list, from, to);
     if (next === list) return;
-    const previous = items;
+    const before = new Map(list.map((skill) => [skill.id, skill.order_num]));
     const position = new Map(next.map((skill, index) => [skill.id, index + 1]));
     setItems((current) =>
       current.map((skill) =>
@@ -63,7 +63,12 @@ export function SkillsManager({ skills }: { skills: Skill[] }) {
       ).catch(() => offline("Saving failed. Check your connection."));
       if (result.success) toast.success(result.message);
       else {
-        setItems(previous);
+        // Undo only this category's order, so other changes made meanwhile stay (A7 review).
+        setItems((current) =>
+          current.map((skill) =>
+            before.has(skill.id) ? { ...skill, order_num: before.get(skill.id)! } : skill
+          )
+        );
         toast.error(result.message);
       }
     });
@@ -73,7 +78,6 @@ export function SkillsManager({ skills }: { skills: Skill[] }) {
     const skill = toDelete;
     setToDelete(null);
     if (!skill) return;
-    const previous = items;
     setItems((current) => current.filter((item) => item.id !== skill.id));
     startTransition(async () => {
       const result = await deleteSkill(skill.id).catch(() =>
@@ -83,7 +87,9 @@ export function SkillsManager({ skills }: { skills: Skill[] }) {
         toast.success(result.message);
         router.refresh();
       } else {
-        setItems(previous);
+        setItems((current) =>
+          current.some((item) => item.id === skill.id) ? current : [...current, skill]
+        );
         toast.error(result.message);
       }
     });

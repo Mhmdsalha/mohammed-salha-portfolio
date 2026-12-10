@@ -68,6 +68,7 @@ export function ProjectForm({
   const [tagValue, setTagValue] = useState("");
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+  const saving = useRef(false);
   const defaults = useMemo(() => projectFormDefaults(project, skillIds), [project, skillIds]);
 
   const {
@@ -77,21 +78,25 @@ export function ProjectForm({
     watch,
     reset,
     setError,
-    formState: { errors, isDirty }
+    formState: { errors, isDirty, isSubmitted }
   } = useForm<ProjectInput>({ resolver: zodResolver(schema), defaultValues: defaults });
 
   const values = watch();
   const set = <K extends keyof ProjectInput>(key: K, value: ProjectInput[K]) =>
     setValue(key as Path<ProjectInput>, value as never, {
       shouldDirty: true,
-      shouldValidate: true
+      // Before the first submit, fields are checked on submit only: a new empty highlight
+      // should not shout "remove empty highlights" before it is typed (A7 review).
+      shouldValidate: isSubmitted
     });
 
   // The slug follows the English title until the owner edits it (D5-2).
   const titleEn = values.title_en;
   useEffect(() => {
-    if (!slugEdited) setValue("slug", slugify(titleEn), { shouldDirty: true });
-  }, [titleEn, slugEdited, setValue]);
+    if (!slugEdited) {
+      setValue("slug", slugify(titleEn), { shouldDirty: true, shouldValidate: isSubmitted });
+    }
+  }, [titleEn, slugEdited, setValue, isSubmitted]);
 
   // Unsaved changes: the browser asks before a reload or close, and in-app links ask first.
   const dirty = isDirty;
@@ -122,7 +127,7 @@ export function ProjectForm({
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        formRef.current?.requestSubmit();
+        if (!saving.current) formRef.current?.requestSubmit();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -148,27 +153,47 @@ export function ProjectForm({
       toast.error("Wait for the uploads to finish, then save.");
       return;
     }
+    // One save at a time: Ctrl+S twice must not create the project twice (A7 review).
+    if (saving.current) return;
+    saving.current = true;
     startTransition(async () => {
-      const result = await (project ? updateProject(project.id, data) : createProject(data)).catch(
-        () => ({
-          success: false,
-          message: "Saving failed: check your connection, or reload if your session expired.",
-          fieldErrors: undefined
-        })
-      );
-      if (!result.success) {
-        const fieldErrors = "fieldErrors" in result ? result.fieldErrors : undefined;
-        for (const [key, messages] of Object.entries(fieldErrors ?? {})) {
-          if (messages?.[0]) setError(key as Path<ProjectInput>, { message: messages[0] });
-        }
-        toast.error(result.message);
-        return;
+      try {
+        await save(data);
+      } finally {
+        saving.current = false;
       }
-      toast.success(result.message);
-      reset(data);
-      router.push("/dashboard/projects");
-      router.refresh();
     });
+  };
+
+  const save = async (data: ProjectInput) => {
+    const result = await (project ? updateProject(project.id, data) : createProject(data)).catch(
+      () => ({
+        success: false,
+        message: "Saving failed: check your connection, or reload if your session expired.",
+        fieldErrors: undefined
+      })
+    );
+    if (!result.success) {
+      const fieldErrors = "fieldErrors" in result ? result.fieldErrors : undefined;
+      for (const [key, messages] of Object.entries(fieldErrors ?? {})) {
+        if (messages?.[0]) setError(key as Path<ProjectInput>, { message: messages[0] });
+      }
+      toast.error(result.message);
+      return;
+    }
+    reset(data);
+    // Saved, but something after the save failed (skills not linked): stay and say so, on
+    // the project's own page, so "save again" updates it instead of creating it twice.
+    if ("warning" in result && result.warning) {
+      toast.warning(result.message, { duration: 10_000 });
+      const id = "id" in result ? result.id : undefined;
+      if (!project && id) router.replace(`/dashboard/projects/${id}/edit`);
+      router.refresh();
+      return;
+    }
+    toast.success(result.message);
+    router.push("/dashboard/projects");
+    router.refresh();
   };
 
   const onImagesChange = useCallback(
@@ -242,10 +267,10 @@ export function ProjectForm({
               >
                 {label}
                 {langHasError(value) ? (
-                  <span
-                    className="size-2 rounded-full bg-[var(--danger)]"
-                    aria-label="has errors"
-                  />
+                  <>
+                    <span className="size-2 rounded-full bg-[var(--danger)]" aria-hidden />
+                    <span className="sr-only">(has errors)</span>
+                  </>
                 ) : null}
               </button>
             ))}

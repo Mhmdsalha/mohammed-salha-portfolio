@@ -62,8 +62,26 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
       return next;
     });
 
+  /**
+   * Undoes one failed change: puts back only the given fields of the given rows, so other
+   * changes that succeeded meanwhile stay (A7 review).
+   */
+  const restore = (rows: Project[], fields: Array<keyof Project>) => {
+    const before = new Map(rows.map((row) => [row.id, row]));
+    setItems((current) => {
+      const restored = current.map((item) => {
+        const old = before.get(item.id);
+        if (!old) return item;
+        return { ...item, ...Object.fromEntries(fields.map((field) => [field, old[field]])) };
+      });
+      // A deleted row that failed to delete comes back.
+      const missing = rows.filter((row) => !current.some((item) => item.id === row.id));
+      return [...restored, ...missing];
+    });
+  };
+
   const commitOrder = (next: Project[]) => {
-    const previous = items;
+    const field = view === "archive" ? "order_num" : "featured_order";
     const position = new Map(next.map((project, index) => [project.id, index + 1]));
     setItems((current) =>
       current.map((project) =>
@@ -82,7 +100,7 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
       if (result.success) {
         toast.success(result.message);
       } else {
-        setItems(previous);
+        restore(next, [field]);
         toast.error(result.message);
       }
     });
@@ -95,7 +113,6 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
   };
 
   const toggle = (project: Project, flag: "published" | "featured", value: boolean) => {
-    const previous = items;
     setItems((current) =>
       current.map((item) => {
         if (item.id !== project.id) return item;
@@ -118,7 +135,7 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
       if (result.success) {
         toast.success(result.message);
       } else {
-        setItems(previous);
+        restore([project], flag === "published" ? ["published"] : ["featured", "featured_order"]);
         toast.error(result.message);
       }
     });
@@ -128,7 +145,6 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
     const project = toDelete;
     setToDelete(null);
     if (!project) return;
-    const previous = items;
     setItems((current) => current.filter((item) => item.id !== project.id));
     startTransition(async () => {
       const result = await deleteProject(project.id).catch(() => ({
@@ -138,7 +154,7 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
       if (result.success) {
         toast.success(result.message);
       } else {
-        setItems(previous);
+        restore([project], []);
         toast.error(result.message);
       }
     });
@@ -284,7 +300,11 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
                     </td>
                     <td className="px-3 py-4">
                       <p className="font-semibold text-[var(--text-primary)]">{project.title_en}</p>
-                      <p className="font-arabic text-xs text-[var(--text-secondary)]" lang="ar">
+                      <p
+                        className="font-arabic text-xs text-[var(--text-secondary)]"
+                        lang="ar"
+                        dir="rtl"
+                      >
                         {project.title_ar}
                       </p>
                       {hiddenReason ? (

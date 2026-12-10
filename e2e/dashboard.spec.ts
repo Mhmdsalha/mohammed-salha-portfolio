@@ -100,6 +100,16 @@ test("project form: errors in both languages, slug from the title (D5-2)", async
   // The Arabic tab shows that its title is missing.
   await page.getByRole("tab", { name: /العربية/ }).click();
   await expect(page.locator("#title_ar-error")).toContainText("Arabic title is required.");
+
+  // With errors on screen, still no serious or critical axe issue (A7 review).
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(
+    results.violations
+      .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+      .map(
+        (violation) => `${violation.id}: ${violation.nodes.map((node) => node.html).join(" | ")}`
+      )
+  ).toEqual([]);
 });
 
 test("project form: leaving with unsaved changes asks first (D5-2)", async ({ page }) => {

@@ -105,7 +105,7 @@ describe("createProject", () => {
     expect(fake.queries).toHaveLength(0);
   });
 
-  it("refuses skill ids that are not from the skills table", async () => {
+  it("refuses skill ids that are not UUIDs, before any query", async () => {
     const result = await createProject({ ...project, skill_ids: ["1) or (1=1"] });
     expect(result.fieldErrors?.skill_ids).toBeDefined();
     expect(fake.queries).toHaveLength(0);
@@ -165,6 +165,28 @@ describe("updateProject", () => {
     });
     expect(find("delete", "project_skills")).toHaveLength(0);
     expect(state.removed).not.toHaveBeenCalled();
+  });
+});
+
+describe("partial failures and bad input", () => {
+  it("warns, instead of plain success, when the project saved but its skills did not", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    state.respond = (query) => {
+      if (query.op === "select" && query.single) {
+        return { data: { thumbnail_url: null, images: [], featured_order: 1 } };
+      }
+      if (query.table === "project_skills") return { error: { message: "down" } };
+      return undefined;
+    };
+    expect(await updateProject(ID, project)).toMatchObject({ success: true, warning: true });
+  });
+
+  it("refuses ids that are not strings without throwing", async () => {
+    const bad = { toString: () => "x" } as unknown as string;
+    expect(await updateProject(bad, project)).toMatchObject({ success: false });
+    expect(await setProjectFlag(bad, "published", true)).toMatchObject({ success: false });
+    expect(await reorderProjects("archive", [bad])).toMatchObject({ success: false });
+    expect(fake.queries).toHaveLength(0);
   });
 });
 

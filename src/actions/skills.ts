@@ -93,6 +93,7 @@ export async function updateSkill(id: string, data: unknown): Promise<ActionResu
 
   const parsed = parseSkill(data);
   if (parsed.failure) return parsed.failure;
+  if (typeof id !== "string") return { success: false, message: "Skill not found." };
   if (!hasAdminEnv() || id.startsWith("mock-")) return SIMULATED;
   if (!UUID.test(id)) return { success: false, message: "Skill not found." };
 
@@ -131,6 +132,7 @@ export async function deleteSkill(id: string): Promise<ActionResult> {
   const denied = await requireAdmin();
   if (denied) return denied;
 
+  if (typeof id !== "string") return { success: false, message: "Skill not found." };
   if (!hasAdminEnv() || id.startsWith("mock-")) return SIMULATED;
   if (!UUID.test(id)) return { success: false, message: "Skill not found." };
 
@@ -154,7 +156,10 @@ export async function reorderSkills(category: string, ids: string[]): Promise<Ac
   ) {
     return { success: false, message: "The new order is not valid." };
   }
-  if (!hasAdminEnv() || ids.some((id) => String(id).startsWith("mock-"))) return SIMULATED;
+  if (ids.some((id) => typeof id !== "string")) {
+    return { success: false, message: "The new order is not valid." };
+  }
+  if (!hasAdminEnv() || ids.some((id) => id.startsWith("mock-"))) return SIMULATED;
   if (ids.some((id) => !UUID.test(id))) {
     return { success: false, message: "The new order is not valid." };
   }

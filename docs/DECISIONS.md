@@ -884,6 +884,18 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
   - `--text-muted` went from `#555555` (2.6:1 on black) to `#8c8c8c` to pass WCAG AA; axe found no serious or critical issue on any dashboard page.
   - The dashboard stays English and left-to-right (D-026); Arabic fields are `dir="rtl"` and `lang="ar"`, and so is the Arabic half of each error.
   - The dashboard keeps its dark look (D-021). The rebuilt components use only CSS variables and new classes in `dashboard.css`, so they left `scripts/design-tokens-legacy.json` (with the deleted `DeleteModal.tsx` and `ImageUploader.tsx`); the sidebar, overview, login, settings and background stay listed.
+- **A7 review fixes:**
+  - **One upload queue** (`src/lib/upload-queue.ts`) for every drop and retry. Each drop had its own queue sharing one counter, so a file dropped while two uploads ran waited forever and locked Save. Unit-tested.
+  - **A failed change undoes only its own row**, in the table and the skills manager. Restoring the whole list also undid other changes that had succeeded meanwhile.
+  - **One save at a time:** Ctrl+S twice no longer creates a project twice.
+  - **Fields are checked as you type only after the first submit:** a new empty highlight no longer shows an error at once, and the slug's error clears when the title fills it.
+  - **A save whose skills failed to link is a warning, not a success:** the form stays (on the new project's own page) and says to save again.
+  - **Smaller fixes:**
+    - ids that are not strings are refused, not thrown on;
+    - Arabic titles in the table are `dir="rtl"`;
+    - the language tab's error dot is `aria-hidden`, with a screen-reader text.
+  - **Toasts use sonner's dark theme:** the light error toast failed WCAG AA contrast. The e2e now also runs axe with errors and a toast on screen.
+  - **Production images:** every image of the five public projects is on this Supabase's `projects` bucket (checked on the live pages), so the new image rule does not block editing them. The hidden drafts could not be checked from outside. If a draft holds an image from another host, its form shows the error until that image is removed or re-uploaded.
 - **Checked:**
   - unit: `tests/unit/dashboard/project-schema.test.ts`, `project-actions.test.ts`, `skill-actions.test.ts` (against `tests/unit/data/fake-supabase.ts`), `droppedFiles` in `tests/unit/images/cleanup.test.ts`, and the new actions in the R8 admin test;
   - browser: `e2e/dashboard.spec.ts` on a local build with mock data: axe on six dashboard pages, the table's switches, order, search and delete dialog, the form's bilingual errors, slug and unsaved-changes guard, and the skills manager. It signs its own session, so it runs only with `DASHBOARD_TEST_SECRET` set to the local server's `SESSION_SECRET`, and is skipped otherwise (CI, production).
