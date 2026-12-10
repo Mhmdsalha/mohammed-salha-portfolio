@@ -131,3 +131,40 @@ export async function removeProjectFiles(
   if (error) throw error;
   return paths.length;
 }
+
+/**
+ * Which bucket paths an edit dropped: images the project referenced before and no longer does,
+ * stored under this Supabase's public URL, that no project (this one included, after the edit)
+ * still references. Pure, so it is unit-tested directly (D5-3).
+ */
+export function droppedFiles(input: {
+  before: ImageRefs;
+  after: ImageRefs;
+  all: ImageRefs[];
+  supabaseUrl: string;
+}): string[] {
+  const { before, after, all, supabaseUrl } = input;
+  const keep = new Set([after, ...all].flatMap(urlsOf).flatMap(keptPathsFromUrl));
+  const kept = new Set(urlsOf(after));
+  const candidates = urlsOf(before)
+    .filter((url) => url && !kept.has(url))
+    .map((url) => storagePathFromUrl(url, supabaseUrl))
+    .filter((path): path is string => path !== null && isCleanPath(path));
+  return [...new Set(candidates)].filter((path) => !keep.has(path));
+}
+
+/** Removes the files an edit dropped (see droppedFiles). Call it after the row is updated. */
+export async function removeDroppedFiles(
+  client: AdminClient,
+  before: ImageRefs,
+  after: ImageRefs,
+  supabaseUrl: string
+): Promise<number> {
+  const all = await readAllReferences(client);
+  const paths = droppedFiles({ before, after, all, supabaseUrl });
+  if (paths.length === 0) return 0;
+
+  const { error } = await client.storage.from(PROJECTS_BUCKET).remove(paths);
+  if (error) throw error;
+  return paths.length;
+}

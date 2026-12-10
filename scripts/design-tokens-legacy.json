@@ -3,15 +3,9 @@
   "files": [
     "src/app/dashboard/dashboard.css",
     "src/app/dashboard/page.tsx",
-    "src/app/dashboard/projects/page.tsx",
     "src/components/dashboard/Background.tsx",
     "src/components/dashboard/CvUpload.tsx",
-    "src/components/dashboard/DashboardHeader.tsx",
-    "src/components/dashboard/DeleteModal.tsx",
-    "src/components/dashboard/ImageUploader.tsx",
     "src/components/dashboard/LoginForm.tsx",
-    "src/components/dashboard/ProjectForm.tsx",
-    "src/components/dashboard/ProjectTable.tsx",
     "src/components/dashboard/SettingsForm.tsx",
     "src/components/dashboard/Sidebar.tsx"
   ]

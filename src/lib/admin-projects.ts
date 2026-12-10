@@ -1,10 +1,11 @@
 import "server-only";
 import { mockProjects } from "@/data/mock-projects";
+import { mockSkills } from "@/data/mock-skills";
 import { requireAdminPage } from "@/lib/auth/guard";
 import { mockDataAllowed } from "@/lib/mock-data";
 import { DataError, PROJECT_COLUMNS, asProject } from "@/lib/projects";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Project } from "@/types";
+import { SKILL_CATEGORIES, type Project, type Skill, type SkillCategory } from "@/types";
 
 // Dashboard reads (D1-2, D-028). The dashboard must see every project, including hidden ones
 // (unpublished, or no GitHub link yet, like Lamsa and Lolo), which the anon key cannot read. So
@@ -56,4 +57,45 @@ export async function getProjectForAdmin(id: string): Promise<Project | undefine
 
   if (error) throw new DataError("the project", error);
   return data ? asProject(data) : undefined;
+}
+
+/** Every skill in tab order, with the slugs of every project (hidden ones too) that uses it. */
+export async function getAllSkillsForAdmin(): Promise<Skill[]> {
+  await requireAdminPage();
+  if (!hasAdminEnv()) return withoutDatabase("skills", () => mockSkills);
+
+  const { data, error } = await createAdminClient()
+    .from("skills")
+    .select("id,name,abbr,category,order_num,project_skills(projects(slug))")
+    .order("order_num", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) throw new DataError("skills", error);
+  const order = (category: string) => SKILL_CATEGORIES.indexOf(category as SkillCategory);
+  return data
+    .filter((skill) => order(skill.category) >= 0)
+    .sort((a, b) => order(a.category) - order(b.category))
+    .map(({ project_skills, category, ...skill }) => ({
+      ...skill,
+      category: category as SkillCategory,
+      projectSlugs: project_skills.flatMap((link) => (link.projects ? [link.projects.slug] : []))
+    }));
+}
+
+/** The ids of a project's skills, for the project form. */
+export async function getSkillIdsForProject(project: Project): Promise<string[]> {
+  await requireAdminPage();
+  if (!hasAdminEnv()) {
+    return withoutDatabase("the project's skills", () =>
+      mockSkills.filter((skill) => skill.projectSlugs.includes(project.slug)).map((s) => s.id)
+    );
+  }
+
+  const { data, error } = await createAdminClient()
+    .from("project_skills")
+    .select("skill_id")
+    .eq("project_id", project.id);
+
+  if (error) throw new DataError("the project's skills", error);
+  return data.map((link) => link.skill_id);
 }
