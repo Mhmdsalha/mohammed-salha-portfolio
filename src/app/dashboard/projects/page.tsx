@@ -14,13 +14,13 @@ export default async function ProjectsPage() {
     <>
       <DashboardHeader
         title="Projects"
-        description="Search, review, edit, and delete portfolio projects."
+        description="Publish, feature and order the projects. Press / to search."
         action={
           <Link
             href="/dashboard/projects/new"
-            className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-neon)] px-5 text-sm font-semibold text-white"
+            className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-neon)] px-5 text-sm font-semibold text-[var(--text-primary)]"
           >
-            <Plus size={16} /> Add Project
+            <Plus size={16} aria-hidden /> Add project
           </Link>
         }
       />

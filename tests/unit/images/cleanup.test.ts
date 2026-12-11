@@ -2,7 +2,12 @@
 // parts are tested directly; the real deleteProject action runs against a fake Supabase client
 // that records every call in order.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { filesToRemove, keptPathsFromUrl, storagePathFromUrl } from "@/lib/images/cleanup";
+import {
+  filesToRemove,
+  keptPathsFromUrl,
+  storagePathFromUrl,
+  droppedFiles
+} from "@/lib/images/cleanup";
 
 const SUPABASE = "https://abc.supabase.co";
 const url = (path: string) => `${SUPABASE}/storage/v1/object/public/projects/${path}`;
@@ -230,5 +235,43 @@ describe("deleteProject", () => {
     });
     expect(error).toHaveBeenCalled();
     error.mockRestore();
+  });
+});
+
+describe("droppedFiles (D5-3: images removed in the form leave Storage on save)", () => {
+  const SUPABASE = "https://abc.supabase.co";
+  const url = (path: string) => `${SUPABASE}/storage/v1/object/public/projects/${path}`;
+
+  it("removes only what the edit dropped and nobody else uses", () => {
+    const before = {
+      thumbnail_url: url("projects/a/cover.webp"),
+      images: [
+        url("projects/a/one.webp"),
+        url("projects/a/two.webp"),
+        url("projects/a/shared.webp")
+      ]
+    };
+    const after = { thumbnail_url: url("projects/a/one.webp"), images: [] };
+    const all = [after, { thumbnail_url: null, images: [url("projects/a/shared.webp")] }];
+
+    expect(droppedFiles({ before, after, all, supabaseUrl: SUPABASE }).sort()).toEqual([
+      "projects/a/cover.webp",
+      "projects/a/two.webp"
+    ]);
+  });
+
+  it("never removes a file from another host or outside the bucket's clean paths", () => {
+    const before = {
+      thumbnail_url: "https://evil.example/storage/v1/object/public/projects/projects/a/x.webp",
+      images: [url("projects/a/../b/secret.webp"), url("cv.pdf")]
+    };
+    expect(
+      droppedFiles({
+        before,
+        after: { thumbnail_url: null, images: [] },
+        all: [],
+        supabaseUrl: SUPABASE
+      })
+    ).toEqual([]);
   });
 });

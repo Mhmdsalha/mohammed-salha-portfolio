@@ -76,6 +76,12 @@ describe("server actions require an admin session (R8)", () => {
         "projects.ts#updateProject",
         "projects.ts#deleteProject",
         "projects.ts#uploadProjectImages",
+        "projects.ts#setProjectFlag",
+        "projects.ts#reorderProjects",
+        "skills.ts#createSkill",
+        "skills.ts#updateSkill",
+        "skills.ts#deleteSkill",
+        "skills.ts#reorderSkills",
         "settings.ts#updateSiteSettings",
         "settings.ts#uploadCv"
       ])

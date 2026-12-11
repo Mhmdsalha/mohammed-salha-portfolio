@@ -1,12 +1,12 @@
 // R7 (D1-4, D-029): every dashboard change revalidates the cache tags of the public data it
 // affects, so /ar, /en, the project pages and the sitemap show it on the next request.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeSupabase } from "./fake-supabase";
 
 const mocks = vi.hoisted(() => ({
   revalidateTag: vi.fn(),
   revalidatePath: vi.fn(),
-  saveSiteSettings: vi.fn(),
-  query: vi.fn()
+  saveSiteSettings: vi.fn()
 }));
 
 vi.mock("next/cache", () => ({
@@ -23,33 +23,19 @@ vi.mock("@/lib/site-settings", () => ({
 // tests/unit/images/cleanup.test.ts, so here it is a no-op.
 vi.mock("@/lib/images/cleanup", () => ({
   PROJECTS_BUCKET: "projects",
-  removeProjectFiles: async () => 0
+  removeProjectFiles: async () => 0,
+  removeDroppedFiles: async () => 0
 }));
-vi.mock("@/lib/supabase/admin", () => {
-  // insert(...), update(...).eq(...), delete().eq(...) all resolve to { error: null }.
-  const result = () => {
-    mocks.query();
-    return Object.assign(Promise.resolve({ error: null }), {
-      eq: () => Promise.resolve({ error: null })
-    });
-  };
-  return {
-    createAdminClient: () => ({
-      from: () => ({
-        insert: result,
-        update: result,
-        delete: result,
-        select: () => ({
-          eq: () => ({
-            maybeSingle: async () => ({
-              data: { slug: "arzaq-marketplace", thumbnail_url: null, images: [] },
-              error: null
-            })
-          })
-        })
-      })
-    })
-  };
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => fake.client }));
+
+const fake = fakeSupabase((query) => {
+  if (query.table === "projects" && query.op === "insert") return { data: { id: ID } };
+  if (query.table === "projects" && query.op === "select" && query.single) {
+    return {
+      data: { slug: "arzaq-marketplace", thumbnail_url: null, images: [], featured_order: 1 }
+    };
+  }
+  return undefined;
 });
 
 const { createProject, deleteProject, updateProject } = await import("@/actions/projects");
@@ -68,8 +54,12 @@ const project = {
   tags: [],
   thumbnail_url: "",
   images: [],
+  label: "",
+  highlights_en: [],
+  highlights_ar: [],
+  skill_ids: [],
   featured: true,
-  order_num: 1
+  published: true
 };
 
 beforeEach(() => {
@@ -77,7 +67,7 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "service");
   mocks.revalidateTag.mockReset();
   mocks.revalidatePath.mockReset();
-  mocks.query.mockReset();
+  fake.queries.length = 0;
 });
 
 describe("project changes revalidate the projects tag", () => {
@@ -87,7 +77,10 @@ describe("project changes revalidate the projects tag", () => {
     ["delete", () => deleteProject(ID)]
   ])("%s", async (_name, run) => {
     expect(await run()).toMatchObject({ success: true });
-    expect(mocks.query).toHaveBeenCalledOnce();
+    const writes = fake.queries.filter(
+      (query) => query.table === "projects" && query.op !== "select"
+    );
+    expect(writes).toHaveLength(1);
     expect(mocks.revalidateTag).toHaveBeenCalledWith("projects");
   });
 

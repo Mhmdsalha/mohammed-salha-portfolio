@@ -861,6 +861,46 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
   - with the database down: the home page and the CV stay up from the cache, a project never rendered before shows the 500 page without mock data, and "try again" opens it once the database is back (6 of 6 tries). That first 500 takes about 14 s, because supabase-js retries a failed read; kept, since it also hides short outages.
 - **Tests:** `e2e/case-study.spec.ts`; `tests/unit/settings-and-cv.test.ts`; `tests/unit/server-error-page.test.tsx` (no URL reaches the 500 page: the middleware sends `/500` to `/ar/500`); `tests/unit/db/skills-sql.test.ts` runs the migration in a real Postgres engine, twice. The section specs now run on `/ar` and `/en`.
 
+## D-039 Dashboard batch: projects table, project form, image manager, skills manager, polish (D5-1, D5-2, D5-3, D5-4, D5-6) — Accepted (2026-12-11)
+
+- **Projects table (D5-1):** search (`/` focuses it), a Published and a Featured switch per row, and two orders: "All projects" (`order_num`, the projects page) and "Featured carousel" (`featured_order`, featured projects only). A row moves by drag and drop or by its arrow buttons, which also serve the keyboard. Every change shows at once and is undone with an error toast if the server refuses it. Reordering is off while a search is active.
+  - `reorderProjects` writes positions 1, 2, 3… with one update per row, in parallel. Not atomic: if one fails the toast says so, the table rolls back, and the next load shows what was saved. An RPC would make it atomic; not worth a migration for a handful of rows.
+  - Featuring a project puts it at the end of the carousel; un-featuring clears its place. New projects go to the end of the archive.
+  - A project can only be published with a GitHub link (migration 0002's policy hides the others anyway), so `setProjectFlag` refuses it with a message. Rows say why a project is hidden.
+  - Deleting asks first, in a native `<dialog>` (focus moves in and back, Escape cancels).
+- **Project form (D5-2):** English and Arabic tabs for the title, description and highlights (up to 6 each, reorderable); slug, category, label; images; GitHub and live links; skills as toggle chips by category; the stack line (tags); Published and Featured.
+  - One schema for the form and the server, `src/lib/project-schema.ts`. Every message is English then Arabic, shown next to its field; a tab with an error shows a red dot, and a failed submit opens the tab of the first error. Server errors (a taken slug) land on their field too.
+  - **GitHub is required to publish, not to save:** the plan says "required", but Lamsa and Lolo exist without a repository; they stay as drafts until one is added. A link must be a repository on github.com; the live link must be http(s).
+  - **Images must be files on this site's Storage** (`{SUPABASE_URL}/storage/v1/object/public/projects/…`): this closes the batch 1 backlog item, since an image on another host makes `next/image` throw and takes the case study down.
+  - The slug follows the English title until it is edited; an edited project keeps its slug.
+  - Unsaved changes: the browser asks before a reload or close, and in-app links ask with a confirm. Ctrl+S (⌘S) saves.
+  - Skills are linked through `project_skills`: links that are no longer chosen are removed first, then the missing ones added (`upsert … ignoreDuplicates`), so a kept link is never briefly missing. Skill ids must be UUIDs.
+  - The old `order_num` field left the form: order is set in the table.
+- **Image manager (D5-3):** drop or choose images; **each file is its own request** (two at a time) through the existing `uploadProjectImages` action, which checks and re-encodes it to WebP (D1-3), so the 4.5 MB request cap (D-030) holds whatever the number of files. Each file shows a row with its own state (waiting, uploading, failed with retry). **Progress is per file, not per byte:** a server action cannot report upload progress, and a route handler with XHR progress was not worth a second upload path. The first image becomes the cover; gallery images reorder by drag or arrows, any can become the cover (the old cover moves into the gallery), and any can be removed. Save waits for the uploads.
+  - Saving removes from Storage the images the edit dropped, unless any project still uses them (`droppedFiles`, as strict as `filesToRemove` about what may be deleted). Uploads that are never saved stay in the project's folder until the project is deleted, which removes the whole folder (D-031).
+  - **Not checked:** the "6 images of 4 MB on slow 3G" acceptance was not run on a throttled real deployment; one request per file is what makes it pass.
+- **Skills manager (D5-4):** `/dashboard/skills`, a card per category: add, edit (name, abbreviation, category), delete (asks first; its project links go with it, `on delete cascade`), and reorder within a category (drag or arrows). The abbreviation is limited to 4 characters (D-036: the tile's box is 48px). A skill moved to another category goes to its end. Every change revalidates the `skills` tag, so the public tabs show it on the next request. Projects are linked from the project form.
+- **Polish (D5-6):** empty states (no projects, no featured project, no search match, no skills); toasts for every change; confirm dialogs for deletes; shortcuts `/` (search) and Ctrl+S (save); switches with `role="switch"`; labels on every icon button; `aria-current` in the sidebar, which gains Skills and drops "Add project" (the Projects page has the button).
+  - `--text-muted` went from `#555555` (2.6:1 on black) to `#8c8c8c` to pass WCAG AA; axe found no serious or critical issue on any dashboard page.
+  - The dashboard stays English and left-to-right (D-026); Arabic fields are `dir="rtl"` and `lang="ar"`, and so is the Arabic half of each error.
+  - The dashboard keeps its dark look (D-021). The rebuilt components use only CSS variables and new classes in `dashboard.css`, so they left `scripts/design-tokens-legacy.json` (with the deleted `DeleteModal.tsx` and `ImageUploader.tsx`); the sidebar, overview, login, settings and background stay listed.
+- **A7 review fixes:**
+  - **One upload queue** (`src/lib/upload-queue.ts`) for every drop and retry. Each drop had its own queue sharing one counter, so a file dropped while two uploads ran waited forever and locked Save. Unit-tested.
+  - **A failed change undoes only its own row**, in the table and the skills manager. Restoring the whole list also undid other changes that had succeeded meanwhile.
+  - **One save at a time:** Ctrl+S twice no longer creates a project twice.
+  - **Fields are checked as you type only after the first submit:** a new empty highlight no longer shows an error at once, and the slug's error clears when the title fills it.
+  - **A save whose skills failed to link is a warning, not a success:** the form stays (on the new project's own page) and says to save again.
+  - **Smaller fixes:**
+    - ids that are not strings are refused, not thrown on;
+    - Arabic titles in the table are `dir="rtl"`;
+    - the language tab's error dot is `aria-hidden`, with a screen-reader text.
+  - **Toasts use sonner's dark theme:** the light error toast failed WCAG AA contrast. The e2e now also runs axe with errors and a toast on screen.
+  - **Production images:** every image of the five public projects is on this Supabase's `projects` bucket (checked on the live pages), so the new image rule does not block editing them. The hidden drafts could not be checked from outside. If a draft holds an image from another host, its form shows the error until that image is removed or re-uploaded.
+- **Checked:**
+  - unit: `tests/unit/dashboard/project-schema.test.ts`, `project-actions.test.ts`, `skill-actions.test.ts` (against `tests/unit/data/fake-supabase.ts`), `droppedFiles` in `tests/unit/images/cleanup.test.ts`, and the new actions in the R8 admin test;
+  - browser: `e2e/dashboard.spec.ts` on a local build with mock data: axe on six dashboard pages, the table's switches, order, search and delete dialog, the form's bilingual errors, slug and unsaved-changes guard, and the skills manager. It signs its own session, so it runs only with `DASHBOARD_TEST_SECRET` set to the local server's `SESSION_SECRET`, and is skipped otherwise (CI, production).
+  - **Not checked against a real database:** the writes were exercised against the fake client only. The first saves on production are the real test; the owner should edit one project and one skill after the deploy and check the site.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
@@ -868,6 +908,5 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
 - Content-Security-Policy and security headers in `next.config.ts` (A1).
 - Slug redirects table if slugs ever change after publish (R9 alternative).
 - `src/app/global-error.tsx`, so an error in `[locale]/layout.tsx` gets a branded page too (A7 review of batch 1).
-- Limit project image URLs to the Supabase host and `live_url`/`github_url` to http(s) in `src/actions/projects.ts`: an image on another host makes `next/image` throw and takes down the case study (A7 review of batch 1; with D5-2/D5-3).
 - The English header overflows by 12px at 320px wide (below the 360–1920px range in PLAN), from P4-1's controls; tighten the logo or gaps if 320px becomes a target (A7 review of P4-3).
 - Watch Vercel ISR writes; if random project slugs ever drive them up, add a firewall or rate-limit rule (D-029).
