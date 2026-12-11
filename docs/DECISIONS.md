@@ -901,6 +901,35 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
   - browser: `e2e/dashboard.spec.ts` on a local build with mock data: axe on six dashboard pages, the table's switches, order, search and delete dialog, the form's bilingual errors, slug and unsaved-changes guard, and the skills manager. It signs its own session, so it runs only with `DASHBOARD_TEST_SECRET` set to the local server's `SESSION_SECRET`, and is skipped otherwise (CI, production).
   - **Not checked against a real database:** the writes were exercised against the fake client only. The first saves on production are the real test; the owner should edit one project and one skill after the deploy and check the site.
 
+## D-040 L-2 production QA — Accepted (2026-12-12)
+
+Checked on the production URL after #27 (`fe3a745`).
+
+- **E2E against production** (`PW_CHANNEL=msedge BASE_URL=https://mohammed-salha-portfolio.vercel.app`): 145 passed, 30 skipped, 29 failed.
+  - **The 29 failures come from the data, not from bugs.** These specs encode the mock data: 3 projects and their slugs, 3 carousel tabs, the mock contact settings, the mock skill counts, and the archive's reduced-motion row at index 2. Production has 5 projects and 30 skills. The affected specs: `archive` (counts, slugs, reduced-motion row), `case-study` (mock-specific projects), `closing` (contact links from `mockSiteSettings`), `featured` (3 tabs) and `skills` (counts). They pass on the mock build in CI.
+  - The 3 CV tests failed on the first run and passed on a rerun: the owner uploaded the CV during the run. `/cv.pdf` is now 200.
+  - `e2e/hero.spec.ts` expected exactly one image preload. Production has two: the portrait at high priority, plus the first carousel screenshot, which React preloads at normal priority because it is not lazy. The test now counts only high-priority image preloads (exactly one, the portrait) and passes on production.
+  - The 30 skipped are the dashboard spec (it needs `DASHBOARD_TEST_SECRET`) and the baseline project.
+- **Lighthouse, mobile, production** (12.8.2, headless Edge):
+
+  | Page  | Performance            | Accessibility | Best Practices | SEO | CLS | Script transfer |
+  | ----- | ---------------------- | ------------- | -------------- | --- | --- | --------------- |
+  | `/ar` | 89, 88, 95 (median 89) | 100           | 96             | 100 | 0   | 130 KB          |
+  | `/en` | 97                     | 100           | 96             | 100 | 0   | 130 KB          |
+  - **`/ar` performance is under the 95 budget.** Its simulated LCP is 2.6–3.3 s, against 2.3 s on `/en`. The LCP element is the hero ring's `<text>`, the decorative circle of words, which waits for the Arabic font. Per D-024, LCP is judged on real visitors (Speed Insights, mobile p75), not on Lighthouse's simulated LCP. No change now; see the Backlog.
+  - **Best Practices 96 is a false positive** from the `font-size` audit ("19% legible text"). It reads the ring text's computed `7.6px`, but that text sits in an SVG with a `0 0 200 200` viewBox, scaled to about 17px on screen, and it is `aria-hidden`.
+  - Script transfer is 130 KB, under the 180 KB budget. CLS is 0.
+
+- **Secrets:** the 15 production JS chunks loaded by `/ar`, `/en`, `/dashboard/login` and a case study contain no `service_role`, no JWT, no bcrypt hash and no secret environment-variable name. The signed-in dashboard pages' chunks were not fetched; client code cannot read server-only variables.
+- **Error pages:** an unknown project, an unknown path and `/x.txt` each give 404. `/500` redirects (307) to `/ar/500`, as designed (D-038).
+- **Analytics:** Speed Insights is on (`/_vercel/speed-insights/script.js` is 200). Vercel Web Analytics is not installed; the checklist accepts Speed Insights alone.
+- **P0-3 final check:** `public/` is 168 KB (under 300 KB), and `git grep -il salla -- src scripts` is empty.
+- **Data and dashboard:** `0003_skills.sql` is applied (D-038). The owner signed in to the production dashboard after #27 and reported that it works.
+- **Left for the owner, before L-2 is done:**
+  - test by hand on a real Android phone and a real iPhone, in Arabic and in English;
+  - upload real screenshots for every featured project;
+  - check Speed Insights' mobile p75 LCP (under 2.0 s) once real traffic arrives.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
@@ -910,3 +939,5 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
 - `src/app/global-error.tsx`, so an error in `[locale]/layout.tsx` gets a branded page too (A7 review of batch 1).
 - The English header overflows by 12px at 320px wide (below the 360–1920px range in PLAN), from P4-1's controls; tighten the logo or gaps if 320px becomes a target (A7 review of P4-3).
 - Watch Vercel ISR writes; if random project slugs ever drive them up, add a firewall or rate-limit rule (D-029).
+- Make the data-dependent e2e specs (`archive`, `case-study`, `closing`, `featured`, `skills`) data-agnostic, or mark them mock-only, so the whole suite can run against production (D-040).
+- If Speed Insights shows a slow mobile LCP on `/ar`: keep the hero ring's text from being the LCP element, or make the Arabic font cheaper to load (D-040).
