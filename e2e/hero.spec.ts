@@ -76,9 +76,9 @@ for (const locale of ["ar", "en"] as const) {
     await expect(img).not.toHaveAttribute("loading", "lazy");
     // Preloaded from <head> as well, as the only high-priority image. React also preloads the
     // first carousel screenshot (not lazy) at normal priority when there is one (L-2).
-    await expect(page.locator('link[rel="preload"][as="image"][fetchpriority="high"]')).toHaveCount(
-      1
-    );
+    const highPriority = page.locator('link[rel="preload"][as="image"][fetchpriority="high"]');
+    await expect(highPriority).toHaveCount(1);
+    await expect(highPriority).toHaveAttribute("imagesrcset", /portrait/);
     // Neither the photo nor its circle ever starts transparent (V-1).
     await expect(img).toHaveCSS("opacity", "1");
     await expect(page.locator("[data-hero-circle]")).toHaveCSS("opacity", "1");
