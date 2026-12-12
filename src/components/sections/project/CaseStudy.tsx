@@ -104,7 +104,7 @@ export async function CaseStudy({
         sizes="(max-width: 1280px) 100vw, 1216px"
         priority
         className="mt-[clamp(28px,4vw,48px)]"
-        wellClassName="aspect-video"
+        wellClassName="aspect-video w-full"
       />
 
       <div className="mt-[clamp(40px,6vw,72px)] flex flex-wrap items-start gap-x-[clamp(32px,6vw,88px)] gap-y-12">

@@ -56,6 +56,27 @@ for (const locale of ["ar", "en"] as const) {
       await expect(page).toHaveURL(new RegExp(`/${locale}/projects/saree3-pos$`));
     });
 
+    test("the main picture's well is 16:9 and inside its frame on phones (D-042)", async ({
+      page
+    }) => {
+      for (const width of [320, 390, 768]) {
+        await open(page, `/${locale}/projects/saree3-pos`, width);
+        const { well, inner } = await page.locator("[data-case-study]").evaluate((el) => {
+          const box = el.querySelector(".aspect-video")!;
+          const frame = box.parentElement!;
+          const style = getComputedStyle(frame);
+          const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+          return {
+            well: { width: box.clientWidth, height: box.clientHeight },
+            inner: frame.clientWidth - padding
+          };
+        });
+        expect(Math.abs(well.width - inner), `${width}px`).toBeLessThanOrEqual(1);
+        // A taller well means a minimum height is fighting the ratio: Safari then widens it.
+        expect(Math.abs(well.height - (well.width * 9) / 16), `${width}px`).toBeLessThanOrEqual(1);
+      }
+    });
+
     test("a project without highlights or pictures leaves those parts out", async ({ page }) => {
       await open(page, `/${locale}/projects/saree3-pos`);
       await expect(page.locator("[data-case-study]").getByRole("heading", { level: 2 })).toHaveText(
