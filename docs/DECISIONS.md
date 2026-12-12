@@ -952,6 +952,19 @@ Checked on the production URL after #27 (`fe3a745`).
 - **Checked:** unit tests, including 0004 in a real Postgres engine (`tests/unit/db/optional-github-sql.test.ts`); `featured`, `archive`, `case-study` and `dashboard` e2e on a local build with mock data.
 - **A7 review fixes:** the summary does not stop at an abbreviation, a version or a list number; e2e tests for the slide's summary and frame height; leftover "GitHub link" texts in the dashboard and README; the draft default and the re-run note above.
 
+## D-042 Hero on iPhone: the ring as outlines, taller word rows — Accepted (2026-12-13)
+
+The owner's iPhone showed two faults in the Arabic hero.
+
+- **Ring text:** the letters were broken, overlapping, and left a gap. Safari's engine, which every iPhone browser uses, does not shape Arabic along an SVG `<textPath>`. Chromium does, so no test or desktop check showed it.
+  - The words are now vector outlines, the same in every browser. `scripts/hero-ring.mjs` shapes them with the site's own font (IBM Plex Sans Arabic 600, from a build's `.next/static/media`) and bends them onto the circle. It writes `src/components/sections/home/hero-ring.ts`: one sector, drawn 3 times in Arabic and 2 in English.
+  - It shapes with the `fontkit` copy inside `next/font`, so there is no new dependency. A Next upgrade may move that file; only the script would need a change, not the site.
+  - To change the words: edit the phrases in the script, run `npm run build`, then `node scripts/hero-ring.mjs`. They are no longer in the message files. Assistive technology never read them.
+  - The Arabic phrases now follow each other right to left, and the circle closes without a gap.
+  - The ring is no longer text, so it can no longer be the LCP element (see D-040 and the backlog).
+- **Rotating words:** rows were as tall as the line (1.35em), less than Alexandria's Arabic letters need. So the tails of one phrase were cut and showed above the next, in every browser. Rows are now 1.8em, with a negative margin that keeps the layout.
+- **Checked:** Chromium only, with e2e tests for both. Playwright's WebKit is not installed here, so the iPhone check is the owner's.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
@@ -962,4 +975,4 @@ Checked on the production URL after #27 (`fe3a745`).
 - The English header overflows by 12px at 320px wide (below the 360–1920px range in PLAN), from P4-1's controls; tighten the logo or gaps if 320px becomes a target (A7 review of P4-3).
 - Watch Vercel ISR writes; if random project slugs ever drive them up, add a firewall or rate-limit rule (D-029).
 - Make the data-dependent e2e specs (`archive`, `case-study`, `closing`, `featured`, `skills`) data-agnostic, or mark them mock-only, so the whole suite can run against production (D-040).
-- If Speed Insights shows a slow mobile LCP on `/ar`: keep the hero ring's text from being the LCP element, or make the Arabic font cheaper to load (D-040).
+- If Speed Insights shows a slow mobile LCP on `/ar`: make the Arabic font cheaper to load (D-040). The ring is no longer text (D-042), so measure again first.

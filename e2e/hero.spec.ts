@@ -1,6 +1,7 @@
 // P4-2 acceptance for the new hero, on the home page. Runs against any build, including
 // production.
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 
 const WIDTHS = [360, 768, 1280, 1920];
 
@@ -49,6 +50,39 @@ for (const locale of ["ar", "en"] as const) {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
       );
       expect(overflow, `${width}px`).toBe(0);
+    }
+  });
+
+  test(`${locale}: the ring is drawn as outlines, not text (D-042)`, async ({ page }) => {
+    await open(page, locale);
+    // Safari breaks Arabic letters along an SVG path, and this suite runs in Chromium only.
+    await expect(page.locator("[data-hero-portrait] text")).toHaveCount(0);
+    const sectors = page.locator("[data-hero-portrait] .animate-ring-spin use");
+    await expect(sectors).toHaveCount(locale === "ar" ? 3 : 2);
+    const size = await sectors.first().evaluate((el) => (el as SVGUseElement).getBBox().width);
+    expect(size).toBeGreaterThan(0);
+  });
+
+  test(`${locale}: a rotating word shows whole and alone (D-042)`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, locale);
+    const words = page.locator(".animate-word-cycle");
+    for (let i = 0; i < 4; i += 1) {
+      await words.evaluate((el, index) => {
+        const row = el.children[0]!.getBoundingClientRect().height;
+        el.style.transform = `translateY(${-index * row}px)`;
+      }, i);
+      const png = await words.locator("..").screenshot();
+      const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+      // No ink on the window's first or last line: nothing is cut, nothing peeks in from a
+      // neighbouring row.
+      for (const y of [0, info.height - 1]) {
+        for (let x = 0; x < info.width; x += 1) {
+          const at = (y * info.width + x) * info.channels;
+          expect(data[at + 1], `word ${i + 1}, line ${y}, x ${x}`).toBeGreaterThan(200);
+        }
+      }
     }
   });
 
@@ -135,7 +169,6 @@ for (const locale of ["ar", "en"] as const) {
     expect(await family("#hero-title")).toMatch(/^"?Alexandria/);
     expect(await family(".animate-word-cycle")).toMatch(/^"?Alexandria/);
     expect(await family("section#top p.text-lead")).toMatch(/^"?IBM Plex Sans Arabic/);
-    expect(await family("[data-hero-portrait] text")).toMatch(/^"?IBM Plex Sans Arabic/);
 
     // The font files themselves arrived (not just a name in the stack).
     const loaded = await page.evaluate(async () => {

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { CV_HREF } from "@/components/site/SiteHeader";
 import { Button } from "@/components/ui/Button";
 import { LineReveal } from "@/components/ui/LineReveal";
+import { HERO_RING } from "@/components/sections/home/hero-ring";
 import type { Locale } from "@/types";
 
 // P4-2: the hero from docs/design/SPEC.md §4.2. Server component; all motion is CSS and switches
@@ -20,6 +21,7 @@ const latin = (chunks: React.ReactNode) => <bdi className="whitespace-nowrap">{c
 
 export async function Hero({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "home.hero" });
+  const ring = HERO_RING[locale];
   const words = WORD_KEYS.map((key) => t(`words.${key}`));
 
   return (
@@ -65,10 +67,10 @@ export async function Hero({ locale }: { locale: Locale }) {
           style={{ animationDelay: "700ms" }}
         >
           <span>{t("builds")}</span>
-          <span className="block h-[1.35em] overflow-hidden text-accent">
+          <span className="-my-[0.225em] block h-[1.8em] overflow-hidden text-accent">
             <span className="flex flex-col animate-word-cycle motion-reduce:animate-none">
               {[...words, words[0]].map((word, i) => (
-                <span key={i} className="h-[1.35em] leading-[1.35em] whitespace-nowrap">
+                <span key={i} className="h-[1.8em] leading-[1.8em] whitespace-nowrap">
                   {word}
                 </span>
               ))}
@@ -108,28 +110,22 @@ export async function Hero({ locale }: { locale: Locale }) {
               scroll on small screens (R4). The ring's content lies inside the circle. */}
           <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full">
             <svg
-              viewBox="0 0 200 200"
+              viewBox="0 0 4000 4000"
               aria-hidden="true"
               className="absolute inset-0 size-full animate-ring-spin motion-reduce:animate-none"
             >
+              {/* Outlines, not text: Safari cannot shape Arabic along a path (D-042). */}
               <defs>
-                <path
-                  id={`hero-ring-${locale}`}
-                  d="M100,100 m-91,0 a91,91 0 1,1 182,0 a91,91 0 1,1 -182,0"
-                />
+                <path id={`hero-ring-${locale}`} d={ring.d} />
               </defs>
-              {/* LTR base direction anchors the text at the path start; in an RTL page it would start at
-                  the path end and run off it. Arabic words still read right-to-left (bidi). */}
-              <text direction="ltr" className="fill-ink font-body text-[7.6px] font-semibold">
-                {/* Latin fills the circle by stretching letter-spacing; Arabic must not be spaced
-                    out (it breaks the joins, R3), so it repeats the phrase instead. */}
-                <textPath
+              {Array.from({ length: ring.repeat }, (_, i) => (
+                <use
+                  key={i}
                   href={`#hero-ring-${locale}`}
-                  {...(locale === "en" ? { textLength: 560, lengthAdjust: "spacing" } : {})}
-                >
-                  {t("ring")}
-                </textPath>
-              </text>
+                  transform={`rotate(${(360 / ring.repeat) * i} 2000 2000)`}
+                  className="fill-ink"
+                />
+              ))}
             </svg>
             <svg
               viewBox="0 0 200 200"
