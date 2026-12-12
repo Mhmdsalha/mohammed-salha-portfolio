@@ -139,18 +139,6 @@ export function buildProjectSchema(supabaseUrl: string | undefined) {
       published: z.boolean()
     })
     .superRefine((value, ctx) => {
-      // The public site only shows projects with a repository (D-004, migration 0002's policy),
-      // so a project cannot be published without one. A draft may wait for it (Lamsa, Lolo).
-      if (value.published && !value.github_url) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["github_url"],
-          message: bi(
-            "A published project needs its GitHub link.",
-            "المشروع المنشور يحتاج رابط GitHub."
-          )
-        });
-      }
       if (new Set(value.images).size !== value.images.length) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

@@ -257,11 +257,7 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
             <tbody>
               {visible.map((project) => {
                 const index = ordered.indexOf(project);
-                const hiddenReason = !project.published
-                  ? "Hidden: not published"
-                  : !project.github_url
-                    ? "Hidden: no GitHub link"
-                    : null;
+                const hiddenReason = project.published ? null : "Hidden: not published";
                 return (
                   <tr
                     key={project.id}

@@ -1,5 +1,5 @@
 // P4-5 acceptance (D-035): "Archive: all projects with a github_url, hover fill, link to case
-// study. Projects without a GitHub URL never render." Both directions, on the home page, with
+// study. Unpublished projects never render." Both directions, on the home page, with
 // the mock projects (all three have a repository; the filter itself is unit-tested).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -41,7 +41,7 @@ const fillScale = (page: Page, index: number) =>
 
 for (const locale of ["ar", "en"] as const) {
   test.describe(locale, () => {
-    test("one row per project with a repository, linking to its case study", async ({ page }) => {
+    test("one row per published project, linking to its case study", async ({ page }) => {
       await open(page, locale);
       const section = page.locator("[data-archive]");
       await expect(section).toHaveAttribute("id", "work");

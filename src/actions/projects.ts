@@ -388,7 +388,7 @@ export async function setProjectFlag(
   const supabase = createAdminClient();
   const { data: project, error: readError } = await supabase
     .from("projects")
-    .select("github_url,featured_order")
+    .select("featured_order")
     .eq("id", id)
     .maybeSingle();
   if (readError) return writeFailure(readError, "setProjectFlag");
@@ -396,9 +396,6 @@ export async function setProjectFlag(
 
   let change: { published: boolean } | { featured: boolean; featured_order: number | null };
   if (flag === "published") {
-    if (value && !project.github_url) {
-      return { success: false, message: "Add the project's GitHub link before publishing it." };
-    }
     change = { published: value };
   } else {
     try {

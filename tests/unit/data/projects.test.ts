@@ -154,7 +154,7 @@ describe("without Supabase env", () => {
   it("uses the public mock projects for local development and CI builds", async () => {
     const projects = await getProjects();
     expect(projects.length).toBeGreaterThan(0);
-    expect(projects.every((project) => project.published && project.github_url)).toBe(true);
+    expect(projects.every((project) => project.published)).toBe(true);
     expect(mocks.publicClient).not.toHaveBeenCalled();
   });
 

@@ -2,25 +2,24 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { FOCUS_RING } from "@/components/ui/focus";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { archiveProjects, archiveStack } from "@/lib/archive";
+import { archiveStack } from "@/lib/archive";
 import { twoDigits } from "@/lib/featured";
 import { getProjects, getProjectTitle } from "@/lib/projects";
 import type { Locale } from "@/types";
 
 // "02 — Archive" (P4-5, D-035, SPEC §4.6): every public project, one full-width row each, linking
 // to its case study. Server-rendered, no client JavaScript.
-//  * Only projects with a GitHub repository (the acceptance; also enforced by row-level security).
+//  * Every published project, with or without a GitHub repository (D-041).
 //  * Row: number, title, meta (kind · first stack items), pill (short label, else short kind),
 //    arrow. On hover or keyboard focus the accent fills it from the bottom, the text turns white,
 //    the title moves 14px toward the line end and the arrow turns toward it (SPEC "Row fill").
 //    Movement only under motion-safe:. Below 640px the number and arrow hide and the meta wraps.
 
 export async function ArchiveSection({ locale }: { locale: Locale }) {
-  const [all, t] = await Promise.all([
+  const [projects, t] = await Promise.all([
     getProjects(),
     getTranslations({ locale, namespace: "home" })
   ]);
-  const projects = archiveProjects(all);
   if (projects.length === 0) return null;
 
   const headingId = "archive-heading";

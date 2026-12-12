@@ -38,10 +38,8 @@ describe("project schema", () => {
     }
   });
 
-  it("needs a GitHub repository to publish, but not for a draft", () => {
-    expect(errorsOf({ ...valid, github_url: "" }).github_url?.[0]).toContain(
-      "A published project needs its GitHub link."
-    );
+  it("publishes without a GitHub repository (D-041)", () => {
+    expect(schema.safeParse({ ...valid, github_url: "", published: true }).success).toBe(true);
     expect(schema.safeParse({ ...valid, github_url: "", published: false }).success).toBe(true);
   });
 

@@ -1,4 +1,4 @@
-// D5-1 and D5-2 server actions against a fake Supabase: positions, the GitHub rule, skill
+// D5-1 and D5-2 server actions against a fake Supabase: positions, publishing, skill
 // links, image clean-up on edit, and reordering.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { eqValue, fakeSupabase, type Query, type Respond } from "../data/fake-supabase";
@@ -97,7 +97,7 @@ describe("createProject", () => {
   });
 
   it("returns field errors and writes nothing for an invalid project", async () => {
-    const result = await createProject({ ...project, github_url: "", title_ar: "" });
+    const result = await createProject({ ...project, github_url: "not a link", title_ar: "" });
     expect(result.success).toBe(false);
     expect(Object.keys(result.fieldErrors ?? {})).toEqual(
       expect.arrayContaining(["github_url", "title_ar"])
@@ -191,20 +191,15 @@ describe("partial failures and bad input", () => {
 });
 
 describe("setProjectFlag", () => {
-  it("refuses to publish a project without a GitHub link", async () => {
-    state.respond = (query) =>
-      query.single ? { data: { github_url: null, featured_order: null } } : undefined;
-    expect(await setProjectFlag(ID, "published", true)).toEqual({
-      success: false,
-      message: "Add the project's GitHub link before publishing it."
-    });
-    expect(find("update")).toHaveLength(0);
+  it("publishes a project, whether or not it has a GitHub link (D-041)", async () => {
+    state.respond = (query) => (query.single ? { data: { featured_order: null } } : undefined);
+    expect(await setProjectFlag(ID, "published", true)).toMatchObject({ success: true });
+    expect(find("update")[0]!.payload).toEqual({ published: true });
   });
 
   it("puts a newly featured project at the end of the carousel", async () => {
     state.respond = (query) => {
-      if (query.single)
-        return { data: { github_url: "https://github.com/a/b", featured_order: null } };
+      if (query.single) return { data: { featured_order: null } };
       if (query.columns === "featured_order") return { data: [{ featured_order: 5 }] };
       return undefined;
     };

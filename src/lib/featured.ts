@@ -1,3 +1,5 @@
+import { clampDescription } from "@/lib/seo";
+
 // Small helpers for the featured carousel (P4-4, D-034). Plain functions, unit-tested.
 
 /**
@@ -23,6 +25,15 @@ export function titleParts(title: string): { name: string; rest: string } {
       .replace(/^\s+[-–—]\s+/, "")
       .trim()
   };
+}
+
+/**
+ * The carousel's short description: the first sentence of the full one, which the case study shows
+ * (D-041). A first sentence over `max` characters is cut at a word.
+ */
+export function projectSummary(description: string, max = 200): string {
+  const first = description.trim().split(/(?<=[.!?؟])\s+|\n+/)[0]!;
+  return clampDescription(first, max);
 }
 
 /** The host of a project's live URL for the browser-frame bar, e.g. "arzaq-ps.vercel.app". */

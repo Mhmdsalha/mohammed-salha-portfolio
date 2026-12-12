@@ -1,6 +1,5 @@
-// P4-5 acceptance at the component (A7 review of #20): "Projects without a GitHub URL never
-// render", even when the data source returns them. The mock data path already drops them, so the
-// e2e tests alone would pass without the filter; this renders the section with such a list.
+// The archive lists every published project, with or without a GitHub repository (D-041). Every
+// mock project has one, so the e2e tests cannot show this; here the section gets a mixed list.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project } from "@/types";
@@ -58,26 +57,22 @@ const render = async (locale: "ar" | "en" = "en") =>
 describe("ArchiveSection", () => {
   beforeEach(() => getProjects.mockReset());
 
-  it("renders only projects with a GitHub URL, numbered and counted without the others", async () => {
+  it("lists, numbers and counts projects without a GitHub URL like the others", async () => {
     getProjects.mockResolvedValue([
-      makeProject("kept-one", "https://github.com/example/one"),
-      makeProject("no-repo", null),
-      makeProject("empty-repo", ""),
-      makeProject("kept-two", "https://github.com/example/two")
+      makeProject("with-repo", "https://github.com/example/one"),
+      makeProject("no-repo", null)
     ]);
     const html = await render("en");
     const hrefs = [...html.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-    expect(hrefs).toEqual(["/en/projects/kept-one", "/en/projects/kept-two"]);
-    expect(html).not.toContain("no-repo");
-    expect(html).not.toContain("empty-repo");
+    expect(hrefs).toEqual(["/en/projects/with-repo", "/en/projects/no-repo"]);
     expect(html).toContain("(02)");
     expect(html).toContain("archive.countLabel#2");
     expect(html).toContain(">02</span>");
     expect(html).not.toContain(">03</span>");
   });
 
-  it("renders nothing when no project has a repository", async () => {
-    getProjects.mockResolvedValue([makeProject("no-repo", null)]);
+  it("renders nothing when there are no projects", async () => {
+    getProjects.mockResolvedValue([]);
     expect(await ArchiveSection({ locale: "ar" })).toBeNull();
   });
 });

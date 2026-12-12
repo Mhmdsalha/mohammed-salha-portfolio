@@ -2,14 +2,16 @@ import { getTranslations } from "next-intl/server";
 import { BrowserFrame } from "@/components/site/BrowserFrame";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
-import { displayHost } from "@/lib/featured";
+import { displayHost, projectSummary } from "@/lib/featured";
 import { getProjectDescription, getProjectTitle } from "@/lib/projects";
 import type { Locale, Project } from "@/types";
 
 // One featured project (P4-4, D-034, SPEC §4.5): a dark "browser" frame with the project's URL and
-// screenshot (3 parts), and the copy (2 parts): label and kind pills, title, description,
-// highlights, the stack line and the case-study / live buttons. A server component: its text
-// and image are rendered on the server and passed to the carousel as a panel.
+// screenshot (3 parts), and the copy (2 parts): label and kind pills, title, a one-sentence
+// summary, the stack line and the case-study / live buttons. The full description and the
+// highlights are on the case study only: the frame is as tall as the copy, so long copy stretched
+// and cropped the screenshot (D-041). A server component: its text and image are rendered on the
+// server and passed to the carousel as a panel.
 
 export async function FeaturedSlide({
   project,
@@ -23,8 +25,7 @@ export async function FeaturedSlide({
 }) {
   const t = await getTranslations({ locale, namespace: "home" });
   const title = getProjectTitle(project, locale);
-  const description = getProjectDescription(project, locale);
-  const highlights = locale === "ar" ? project.highlights_ar : project.highlights_en;
+  const summary = projectSummary(getProjectDescription(project, locale) ?? "");
   const external = project.live_url ?? project.github_url;
 
   return (
@@ -40,7 +41,7 @@ export async function FeaturedSlide({
       />
 
       {/* Each child slides in from the inline end, one after another (SPEC "slidein"). */}
-      <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-[18px] py-2 [&>*]:animate-slide-in [&>*]:motion-reduce:animate-none [&>*:nth-child(2)]:[animation-delay:0.08s] [&>*:nth-child(3)]:[animation-delay:0.16s] [&>*:nth-child(4)]:[animation-delay:0.24s] [&>*:nth-child(5)]:[animation-delay:0.32s] [&>*:nth-child(6)]:[animation-delay:0.4s]">
+      <div className="flex min-w-0 flex-[2_1_340px] flex-col gap-[18px] py-2 [&>*]:animate-slide-in [&>*]:motion-reduce:animate-none [&>*:nth-child(2)]:[animation-delay:0.08s] [&>*:nth-child(3)]:[animation-delay:0.16s] [&>*:nth-child(4)]:[animation-delay:0.24s] [&>*:nth-child(5)]:[animation-delay:0.32s]">
         <div className="flex flex-wrap gap-2">
           {project.label ? <Tag variant="accent">{t(`projectLabels.${project.label}`)}</Tag> : null}
           <Tag variant="outline">{t(`projectKinds.${project.category}`)}</Tag>
@@ -48,17 +49,7 @@ export async function FeaturedSlide({
         <h3 className="font-display text-[clamp(30px,3.4vw,46px)] leading-[1.3] font-extrabold">
           {title}
         </h3>
-        {description ? <p className="text-[17px] leading-[1.9] text-ink-2">{description}</p> : null}
-        {highlights.length > 0 ? (
-          <ul className="flex flex-col gap-2.5">
-            {highlights.slice(0, 3).map((point) => (
-              <li key={point} className="flex items-start gap-3 text-[15px] leading-[1.7]">
-                <span aria-hidden="true" className="mt-2.5 size-[7px] shrink-0 bg-accent" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        {summary ? <p className="text-[17px] leading-[1.9] text-ink-2">{summary}</p> : null}
         {project.tags.length > 0 ? (
           <p className="font-label text-[13px] leading-[1.8] text-ink-4">
             <bdi dir="ltr">{project.tags.join(" · ")}</bdi>

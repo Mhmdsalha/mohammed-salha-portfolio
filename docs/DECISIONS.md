@@ -20,6 +20,8 @@ There is no `supabase/` folder; the current schema lives only in README.md. A1 w
 
 ## D-004 Unpublished and GitHub-less projects stay publicly readable — Accepted
 
+> **Changed by D-041 (2026-12-12):** the policy is now `using (published)`; a GitHub repository is optional.
+
 The existing policy `"Public read" ... using (true)` lets anyone read every row through the public Supabase REST endpoint with the anon key, so `published = false` would hide a project from the site but not from the API. In `0002_rebuild.sql`:
 
 - `published boolean not null default true`.
@@ -929,6 +931,23 @@ Checked on the production URL after #27 (`fe3a745`).
   - test by hand on a real Android phone and a real iPhone, in Arabic and in English;
   - upload real screenshots for every featured project;
   - check Speed Insights' mobile p75 LCP (under 2.0 s) once real traffic arrives.
+
+## D-041 Short slides, GitHub optional, project content — Accepted (2026-12-12)
+
+- **Featured slide:** the slide shows the first sentence of the description (`projectSummary()` in `src/lib/featured.ts`, cut at a word after 200 characters) and no highlights. The full description and all highlights stay on the case study.
+  - Why: the frame is as tall as the copy beside it. When the descriptions grew to a full paragraph with highlights, the screenshot's frame grew from about 480px to 700–900px at 1280px wide and cropped the image. It is 480px again for every live project's text, in both languages.
+  - For the owner: a description's first sentence is its summary on the home page, so it must stand alone. The form says so under the field.
+- **A GitHub repository is optional (owner; replaces the second condition of D-004):** every published project is public. The case study already hides the code button when there is no link.
+  - `supabase/migrations/0004_optional_github.sql` changes the read policy to `using (published)`. Unpublished projects stay hidden, and `project_skills` follows the project.
+  - The archive filter, the form's and the server action's publish checks, and the dashboard's "no GitHub link" status are gone.
+  - Order: 0004 makes Lamsa and Lolo public at once (both are already `published`), and their old rows still mention Salla. So their new text and tags run in the same transaction.
+- **Content, on production (2026-12-12, approved by the owner):**
+  - Fuller formal descriptions, 6 highlights and tags for Arzaq, Saree3, Al-Amanah, Al-Nakhba and Oud, written from the live sites.
+  - The graduation project's row (`graduation-project-platform`, `platform`, published, not featured, no cover yet).
+  - The skills Express, Socket.IO and MongoDB, linked to it.
+- **Lamsa and Lolo text:** written from their live sites after trying them. Lolo's cart works in the browser; Lamsa's cart page is a design only, and Lolo's category filters and sorting change nothing, so the text does not claim them as features.
+- **Checked:** unit tests, including 0004 in a real Postgres engine (`tests/unit/db/optional-github-sql.test.ts`); `featured`, `archive`, `case-study` and `dashboard` e2e on a local build with mock data.
+- **Pending:** running 0004 and the Lamsa and Lolo text on production.
 
 ## Backlog (not in scope until A0 schedules it)
 
