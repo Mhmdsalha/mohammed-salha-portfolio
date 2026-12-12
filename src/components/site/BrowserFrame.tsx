@@ -17,6 +17,10 @@ type BrowserFrameProps = {
   /** Also fetch it first: for the page's main image (its LCP), not for one among others. */
   priority?: boolean;
   className?: string;
+  /**
+   * The screenshot well's size. By default it has a minimum height and grows with the frame. Never
+   * give it both a minimum height and an aspect ratio: Safari then widens it past the frame (D-042).
+   */
   wellClassName?: string;
 };
 
@@ -29,7 +33,7 @@ export function BrowserFrame({
   eager = false,
   priority = false,
   className,
-  wellClassName
+  wellClassName = "min-h-[clamp(240px,32vw,440px)] flex-1"
 }: BrowserFrameProps) {
   return (
     <div
@@ -48,7 +52,7 @@ export function BrowserFrame({
       </div>
       <div
         className={clsx(
-          "relative flex min-h-[clamp(240px,32vw,440px)] flex-1 items-center justify-center overflow-hidden rounded-[14px] bg-night-2 p-6 text-center",
+          "relative flex items-center justify-center overflow-hidden rounded-[14px] bg-night-2 p-6 text-center",
           wellClassName
         )}
       >

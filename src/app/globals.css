@@ -118,7 +118,8 @@
     }
   }
 
-  /* Five rows (four phrases + the first again) of 1.35em; each holds, then slides up. */
+  /* Five rows (four phrases + the first again) of 1.8em; each holds, then slides up. The rows are
+     taller than the line, or the tails of Arabic letters show above the next row (D-042). */
   @keyframes word-cycle {
     0%,
     18% {
@@ -126,18 +127,18 @@
     }
     25%,
     43% {
-      transform: translateY(-1.35em);
+      transform: translateY(-1.8em);
     }
     50%,
     68% {
-      transform: translateY(-2.7em);
+      transform: translateY(-3.6em);
     }
     75%,
     93% {
-      transform: translateY(-4.05em);
+      transform: translateY(-5.4em);
     }
     100% {
-      transform: translateY(-5.4em);
+      transform: translateY(-7.2em);
     }
   }
 
