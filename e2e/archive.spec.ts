@@ -1,6 +1,6 @@
-// P4-5 acceptance (D-035): "Archive: all projects with a github_url, hover fill, link to case
-// study. Unpublished projects never render." Both directions, on the home page, with
-// the mock projects (all three have a repository; the filter itself is unit-tested).
+// P4-5 acceptance (D-035): "Archive: all published projects, hover fill, link to case study.
+// Unpublished projects never render (D-041)." Both directions, on the home page, with the mock
+// projects; row-level security is tested in tests/unit/db.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";

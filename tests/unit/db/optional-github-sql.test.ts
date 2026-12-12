@@ -49,6 +49,13 @@ it("shows a published project without a repository, and still hides a draft", as
   expect(await asAnon("select project_id from public.project_skills")).toHaveLength(2);
 });
 
+it("comes back by running again after 0002, which restores the old rule", async () => {
+  await db.exec(sql("0002_rebuild.sql"));
+  expect(await visible()).toEqual(["with-repo"]);
+  await db.exec(sql("0004_optional_github.sql"));
+  expect(await visible()).toEqual(["no-repo", "with-repo"]);
+});
+
 it("can run twice, and leaves one read-only policy", async () => {
   await db.exec(sql("0004_optional_github.sql"));
   expect(await visible()).toEqual(["no-repo", "with-repo"]);

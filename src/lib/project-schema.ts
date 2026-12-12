@@ -191,6 +191,7 @@ export function projectFormDefaults(
     images: project?.images.filter((url) => url !== project.thumbnail_url) ?? [],
     skill_ids: skillIds,
     featured: project?.featured ?? false,
-    published: project?.published ?? true
+    // A new project starts as a draft: nothing else stops an unfinished one from going live (D-041).
+    published: project?.published ?? false
   };
 }

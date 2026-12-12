@@ -361,9 +361,8 @@ export async function updateProject(id: string, data: unknown): Promise<ActionRe
 }
 
 /**
- * Turns `published` or `featured` on or off from the projects table (D5-1). A project needs a
- * GitHub link to be published (migration 0002's policy); featuring one puts it at the end of
- * the carousel, and un-featuring clears its place.
+ * Turns `published` or `featured` on or off from the projects table (D5-1). Featuring a project
+ * puts it at the end of the carousel, and un-featuring clears its place.
  */
 export async function setProjectFlag(
   id: string,

@@ -1,5 +1,6 @@
 -- D1-2: the rebuild's data model (docs/PLAN.md "Data model changes", docs/DECISIONS.md D-002,
--- D-004, D-028). One transaction: if any step fails, nothing changes. Safe to re-run.
+-- D-004, D-028). One transaction: if any step fails, nothing changes. Safe to re-run,
+-- but run 0004_optional_github.sql again after it (D-041).
 --
 -- Owner decisions (2026-11-23):
 --   * categories: salla -> store, pos -> system, anything else unknown -> webapp;

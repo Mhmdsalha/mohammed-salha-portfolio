@@ -30,6 +30,19 @@ describe("projectSummary", () => {
     expect(projectSummary("")).toBe("");
   });
 
+  it("does not stop at an abbreviation, a version or a list number", () => {
+    for (const sentence of [
+      "Built for shops, e.g. cafes and bakeries.",
+      "Built by Dr. Ahmed for a clinic.",
+      "Version v2. of the store.",
+      "1. A store for children.",
+      "بإشراف م. أحمد في الجامعة."
+    ]) {
+      expect(projectSummary(`${sentence} More text.`)).toBe(sentence);
+    }
+    expect(projectSummary("Launched in 2026. More text.")).toBe("Launched in 2026.");
+  });
+
   it("cuts a very long first sentence, so the slide's screenshot keeps its size", () => {
     const short = projectSummary("word ".repeat(100));
     expect(short.length).toBeLessThanOrEqual(200);

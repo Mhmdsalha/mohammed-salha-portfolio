@@ -27,12 +27,17 @@ export function titleParts(title: string): { name: string; rest: string } {
   };
 }
 
+// Where a sentence ends: after . ! ? or ؟ and a space, or at a line break. Not after a list number
+// at the start, a single letter ("م.", "e.g."), a version ("v2.") or a common short title.
+const SENTENCE_END =
+  /(?<=[.!?؟])(?<!(?:^\d+|(?:^|[\s.(])(?:\p{L}|v\d+|Dr|Mr|Mrs|Ms|Eng|vs))\.)\s+|\n+/u;
+
 /**
  * The carousel's short description: the first sentence of the full one, which the case study shows
  * (D-041). A first sentence over `max` characters is cut at a word.
  */
 export function projectSummary(description: string, max = 200): string {
-  const first = description.trim().split(/(?<=[.!?؟])\s+|\n+/)[0]!;
+  const first = description.trim().split(SENTENCE_END)[0]!;
   return clampDescription(first, max);
 }
 

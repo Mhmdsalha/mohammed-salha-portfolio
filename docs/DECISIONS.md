@@ -56,7 +56,7 @@ Next.js loads `.env*` files with variable expansion, so a value like `$2b$12$abc
 | #   | Likely bug                                                                                                           | Where                                 | Prevention                                                                                     | Catching test                                                                |
 | --- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | R16 | bcrypt hash truncated by `$` expansion; login always fails                                                           | Env, D1-1                             | D-007 (base64)                                                                                 | Unit test on env parsing with a real hash                                    |
-| R17 | Unpublished or GitHub-less project readable via the anon REST API                                                    | RLS, D1-2                             | D-004 policy                                                                                   | Integration test: anon `select` on an unpublished row returns nothing        |
+| R17 | Unpublished project readable (GitHub is optional since D-041) via the anon REST API                                  | RLS, D1-2                             | D-004 policy                                                                                   | Integration test: anon `select` on an unpublished row returns nothing        |
 | R18 | `cookies()` called inside a cached data function, so the build fails or caching is silently off                      | Data API, D1-4                        | D-008                                                                                          | Build in CI + e2e for R7                                                     |
 | R19 | Framer Motion's full bundle blows the 180 KB JS budget                                                               | Public site                           | CSS-first motion (D-013); if Framer Motion is used, `LazyMotion` + `domAnimation` + `m.*` only | Lighthouse CI JS budget                                                      |
 | R20 | `-webkit-text-stroke` outline text shows seams where Arabic glyphs join, or vanishes in forced-colours mode          | Hero h1, section h2s, footer wordmark | Check Alexandria at 800/900; `forced-colors` fallback to solid text                            | Visual snapshot at 360 and 1280 px, AR and EN                                |
@@ -363,8 +363,8 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
 - **Owner decisions (2026-11-23):**
   - Categories: `salla → store`, `pos → system`, anything else → `webapp` (D-002).
   - GitHub links are filled in for Arzaq (`Mhmdsalha/arzaq`), Saree3 (`Mhmdsalha/saree3-pos-project`) and Oud (`Mhmdsalha/oud-store-design`). Oud is published as a `store`.
-  - Lamsa and Lolo stay in the table but are **hidden**, not deleted: no repository was found (`lamsa-store-design` and `lolo-store-design` don't exist). Each one appears again by itself once its GitHub link is added in the dashboard.
-- **Migrations** (`supabase/migrations/`, applied in name order, each safe to re-run):
+  - Lamsa and Lolo stay in the table but are **hidden**, not deleted: no repository was found (`lamsa-store-design` and `lolo-store-design` don't exist). Each one appears again by itself once its GitHub link is added in the dashboard. **Changed by D-041:** both are public without a link.
+- **Migrations** (`supabase/migrations/`, applied in name order, each safe to re-run; after re-running 0002, run 0004 again, D-041):
   - `0000_baseline.sql`: the original `projects` table (D-003). Its open `"Public read"` policy is only created on a brand-new table with no policies, so re-running it after 0002 can never reopen hidden rows.
   - `0002_rebuild.sql`, in one transaction:
     1. The category mapping and the `webapp | system | platform | store` check.
@@ -372,7 +372,7 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
     3. New columns: `label` (`training | graduation | applied`; Arzaq and Saree3 get `training`, C-2), `featured_order` (filled from the current order for featured rows), `highlights_ar/en text[] not null default '{}'` and `published boolean not null default true`.
     4. The original nullable columns become `not null` (`tags`, `images`, `featured`, `order_num`, `created_at`, `updated_at`).
     5. A trigger keeps `updated_at` current (the sitemap's `lastmod`).
-    6. Public read is now `published and github_url is not null` for `anon` and `authenticated` (D-004, R17).
+    6. Public read is now `published and github_url is not null` for `anon` and `authenticated` (D-004, R17). **Changed by 0004 (D-041).**
     7. `skills` and `project_skills` tables. Every skill is public; a project–skill link is public only when its project is, because the policy's subquery runs under the caller's row-level security.
     8. Write privileges on all three tables are revoked from `anon` and `authenticated`. Supabase grants them every privilege by default, so until now only row-level security stopped writes.
     9. **Hand-made table:** an early attempt to apply the migration did not reach the database (it was never run), so nothing changed. The live table was set up by hand in the dashboard and may differ from `0000_baseline`, so the migration no longer assumes names:
@@ -659,7 +659,7 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
   - Every slide is in the HTML (crawlers, no JavaScript), with the first one visible.
 - **Slide** (SPEC §4.5):
   - A dark "browser" frame with the live URL's host and the screenshot (`thumbnail_url`, lazy except the first; without one, the title outlined on the dark well).
-  - Beside it: the label pill (accent, from `label`), the kind pill (from `category`), title, description, up to three highlights, the stack line (`tags`), "Case study" (the project page) and "Live preview" (or "Code on GitHub" when there is no live URL). The external link opens a new tab, which screen readers are told.
+  - Beside it: the label pill (accent, from `label`), the kind pill (from `category`), title, description, up to three highlights, the stack line (`tags`), "Case study" (the project page) and "Live preview" (or "Code on GitHub" when there is no live URL). The external link opens a new tab, which screen readers are told. **Changed by D-041:** a one-sentence summary, no highlights.
   - **Highlights are empty** in the database until the dashboard can edit them (D5-2), so the list only appears when there are some.
   - **Short tab names:** there is no field for them yet (D5-2). The part of the title before a spaced dash stands in ("أرزاق - منصة عمل حر" → "أرزاق").
 - **One height for all slides (A7 review):**
@@ -719,7 +719,7 @@ D-019 and D-020 were taken by P0-2 and P0-3 while this was open.
 
 ## D-035 Archive (P4-5) — Accepted (2026-11-30)
 
-- **Data:** `getProjects()`, the published projects in archive order, cached under the `projects` tag (D-029). `archiveProjects()` (`src/lib/archive.ts`) then keeps only projects with a `github_url`. Row-level security already hides the others from public reads (D-004, D-028); the filter keeps the acceptance true even if the list ever comes from a privileged read. Nothing is rendered when the list is empty.
+- **Data:** `getProjects()`, the published projects in archive order, cached under the `projects` tag (D-029). `archiveProjects()` (`src/lib/archive.ts`) then keeps only projects with a `github_url`. Row-level security already hides the others from public reads (D-004, D-028); the filter keeps the acceptance true even if the list ever comes from a privileged read. Nothing is rendered when the list is empty. **Changed by D-041:** every published project is listed and the filter is gone.
 - **Server only:** `ArchiveSection` is a server component with no client JavaScript; the hover and focus effects are CSS.
 - **Section** (SPEC §4.6): `id="work"` as in the mockup (the header's "Projects" link points to `#featured`, the first projects section), the numbered header "02 — الأرشيف / كل المشاريع", and the count "(03)" beside it. The count is decorative (`aria-hidden`), with a visually hidden plural for screen readers ("3 مشاريع").
 - **Row** (a full-width link to `/{locale}/projects/{slug}`):
@@ -868,11 +868,11 @@ The owner asked for several tickets per PR to launch sooner. This batch also inc
 - **Projects table (D5-1):** search (`/` focuses it), a Published and a Featured switch per row, and two orders: "All projects" (`order_num`, the projects page) and "Featured carousel" (`featured_order`, featured projects only). A row moves by drag and drop or by its arrow buttons, which also serve the keyboard. Every change shows at once and is undone with an error toast if the server refuses it. Reordering is off while a search is active.
   - `reorderProjects` writes positions 1, 2, 3… with one update per row, in parallel. Not atomic: if one fails the toast says so, the table rolls back, and the next load shows what was saved. An RPC would make it atomic; not worth a migration for a handful of rows.
   - Featuring a project puts it at the end of the carousel; un-featuring clears its place. New projects go to the end of the archive.
-  - A project can only be published with a GitHub link (migration 0002's policy hides the others anyway), so `setProjectFlag` refuses it with a message. Rows say why a project is hidden.
+  - A project can only be published with a GitHub link (migration 0002's policy hides the others anyway), so `setProjectFlag` refuses it with a message. Rows say why a project is hidden. **Changed by D-041:** the link is optional.
   - Deleting asks first, in a native `<dialog>` (focus moves in and back, Escape cancels).
 - **Project form (D5-2):** English and Arabic tabs for the title, description and highlights (up to 6 each, reorderable); slug, category, label; images; GitHub and live links; skills as toggle chips by category; the stack line (tags); Published and Featured.
   - One schema for the form and the server, `src/lib/project-schema.ts`. Every message is English then Arabic, shown next to its field; a tab with an error shows a red dot, and a failed submit opens the tab of the first error. Server errors (a taken slug) land on their field too.
-  - **GitHub is required to publish, not to save:** the plan says "required", but Lamsa and Lolo exist without a repository; they stay as drafts until one is added. A link must be a repository on github.com; the live link must be http(s).
+  - **GitHub is required to publish, not to save:** the plan says "required", but Lamsa and Lolo exist without a repository; they stay as drafts until one is added. A link must be a repository on github.com; the live link must be http(s). **Changed by D-041:** optional to publish too.
   - **Images must be files on this site's Storage** (`{SUPABASE_URL}/storage/v1/object/public/projects/…`): this closes the batch 1 backlog item, since an image on another host makes `next/image` throw and takes the case study down.
   - The slug follows the English title until it is edited; an edited project keeps its slug.
   - Unsaved changes: the browser asks before a reload or close, and in-app links ask with a confirm. Ctrl+S (⌘S) saves.
@@ -940,14 +940,17 @@ Checked on the production URL after #27 (`fe3a745`).
 - **A GitHub repository is optional (owner; replaces the second condition of D-004):** every published project is public. The case study already hides the code button when there is no link.
   - `supabase/migrations/0004_optional_github.sql` changes the read policy to `using (published)`. Unpublished projects stay hidden, and `project_skills` follows the project.
   - The archive filter, the form's and the server action's publish checks, and the dashboard's "no GitHub link" status are gone.
-  - Order: 0004 makes Lamsa and Lolo public at once (both are already `published`), and their old rows still mention Salla. So their new text and tags run in the same transaction.
+  - Lamsa and Lolo were already `published`, and their old rows mentioned Salla. So 0004's policy change and their new text and tags ran as one transaction, not as 0004 followed by an update.
+  - Re-running 0002 restores the old policy; run 0004 again after it.
+  - A new project in the form now starts as a draft. The GitHub rule used to stop an unfinished one from going live on its first save.
 - **Content, on production (2026-12-12, approved by the owner):**
   - Fuller formal descriptions, 6 highlights and tags for Arzaq, Saree3, Al-Amanah, Al-Nakhba and Oud, written from the live sites.
   - The graduation project's row (`graduation-project-platform`, `platform`, published, not featured, no cover yet).
   - The skills Express, Socket.IO and MongoDB, linked to it.
-- **Lamsa and Lolo text:** written from their live sites after trying them. Lolo's cart works in the browser; Lamsa's cart page is a design only, and Lolo's category filters and sorting change nothing, so the text does not claim them as features.
+  - Lamsa and Lolo: 0004's policy, new descriptions, 6 highlights and tags. A change in the SQL editor does not refresh the site's cache: pages show it within an hour, or after the next deploy or dashboard save.
+- **Lamsa and Lolo text:** written from their live sites after trying them. Lolo's cart works in the browser; Lamsa's cart page is a design only, and Lolo's age links, filters and sorting do not change the product list, so the text does not claim them as features.
 - **Checked:** unit tests, including 0004 in a real Postgres engine (`tests/unit/db/optional-github-sql.test.ts`); `featured`, `archive`, `case-study` and `dashboard` e2e on a local build with mock data.
-- **Pending:** running 0004 and the Lamsa and Lolo text on production.
+- **A7 review fixes:** the summary does not stop at an abbreviation, a version or a list number; e2e tests for the slide's summary and frame height; leftover "GitHub link" texts in the dashboard and README; the draft default and the re-run note above.
 
 ## Backlog (not in scope until A0 schedules it)
 
