@@ -165,7 +165,7 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
       <GlassCard className="p-10 text-center">
         <p className="font-duran text-3xl font-black text-[var(--text-primary)]">No projects yet</p>
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
-          Add your first project. It shows on the site once it is published and has a GitHub link.
+          Add your first project. It shows on the site once it is published.
         </p>
         <Link
           href="/dashboard/projects/new"
@@ -257,11 +257,7 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
             <tbody>
               {visible.map((project) => {
                 const index = ordered.indexOf(project);
-                const hiddenReason = !project.published
-                  ? "Hidden: not published"
-                  : !project.github_url
-                    ? "Hidden: no GitHub link"
-                    : null;
+                const hiddenReason = project.published ? null : "Hidden: not published";
                 return (
                   <tr
                     key={project.id}

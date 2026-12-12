@@ -1,6 +1,6 @@
-// P4-5 (D-035): "Projects without a GitHub URL never render" in the archive.
+// P4-5 (D-035): the archive row's stack line.
 import { describe, expect, it } from "vitest";
-import { archiveProjects, archiveStack } from "@/lib/archive";
+import { archiveStack } from "@/lib/archive";
 import type { Project } from "@/types";
 
 function makeProject(overrides: Partial<Project> = {}): Project {
@@ -29,22 +29,6 @@ function makeProject(overrides: Partial<Project> = {}): Project {
     ...overrides
   };
 }
-
-describe("archiveProjects", () => {
-  it("drops projects without a GitHub URL and keeps the order of the rest", () => {
-    const list = [
-      makeProject({ id: "a" }),
-      makeProject({ id: "b", github_url: null }),
-      makeProject({ id: "c", github_url: "" }),
-      makeProject({ id: "d" })
-    ];
-    expect(archiveProjects(list).map((p) => p.id)).toEqual(["a", "d"]);
-  });
-
-  it("returns an empty list when no project has a repository", () => {
-    expect(archiveProjects([makeProject({ github_url: null })])).toEqual([]);
-  });
-});
 
 describe("archiveStack", () => {
   it("shows the first two stack items", () => {

@@ -16,7 +16,7 @@ import {
 import type { Tables } from "@/types/database";
 
 // Public data API (D1-2, D-028). Reads go through the anon key, so the database's row-level
-// security decides what is public: published projects with a GitHub repository (D-004).
+// security decides what is public: published projects (D-004, D-041).
 //  * A database error throws (DataError). It never falls back to mock data: an outage shows the
 //    error page instead of fake projects.
 //  * Mock data is used only when no Supabase env is set at all (local development, CI builds),
@@ -61,7 +61,7 @@ function withoutDatabase<T>(what: string, fallback: () => T): T {
   return fallback();
 }
 
-const isPublic = (project: Project) => project.published && project.github_url !== null;
+const isPublic = (project: Project) => project.published;
 
 /** Caches a database read under the given tags (see src/lib/cache-tags.ts). */
 function cachedRead<A extends unknown[], R>(

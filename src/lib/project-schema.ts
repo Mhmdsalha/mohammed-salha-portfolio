@@ -139,18 +139,6 @@ export function buildProjectSchema(supabaseUrl: string | undefined) {
       published: z.boolean()
     })
     .superRefine((value, ctx) => {
-      // The public site only shows projects with a repository (D-004, migration 0002's policy),
-      // so a project cannot be published without one. A draft may wait for it (Lamsa, Lolo).
-      if (value.published && !value.github_url) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["github_url"],
-          message: bi(
-            "A published project needs its GitHub link.",
-            "المشروع المنشور يحتاج رابط GitHub."
-          )
-        });
-      }
       if (new Set(value.images).size !== value.images.length) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -203,6 +191,7 @@ export function projectFormDefaults(
     images: project?.images.filter((url) => url !== project.thumbnail_url) ?? [],
     skill_ids: skillIds,
     featured: project?.featured ?? false,
-    published: project?.published ?? true
+    // A new project starts as a draft: nothing else stops an unfinished one from going live (D-041).
+    published: project?.published ?? false
   };
 }

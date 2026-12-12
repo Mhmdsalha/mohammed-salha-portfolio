@@ -11,7 +11,7 @@ export default async function NewProjectPage() {
     <>
       <DashboardHeader
         title="Add project"
-        description="Write it in English and Arabic, add its images and skills, then publish it when its GitHub link is in."
+        description="Write it in English and Arabic, add its images and skills, then turn on Published when it is ready."
       />
       <ProjectForm skills={skills} />
     </>

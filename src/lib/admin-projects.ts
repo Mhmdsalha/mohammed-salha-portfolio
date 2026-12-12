@@ -7,9 +7,8 @@ import { DataError, PROJECT_COLUMNS, asProject } from "@/lib/projects";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SKILL_CATEGORIES, type Project, type Skill, type SkillCategory } from "@/types";
 
-// Dashboard reads (D1-2, D-028). The dashboard must see every project, including hidden ones
-// (unpublished, or no GitHub link yet, like Lamsa and Lolo), which the anon key cannot read. So
-// these use the service-role client, and each one checks the admin session first, even though
+// Dashboard reads (D1-2, D-028). The dashboard must see every project, including unpublished
+// ones, which the anon key cannot read. So these use the service-role client, and each one checks the admin session first, even though
 // the page already did (defence in depth). Errors throw; mock data only without Supabase env,
 // never in production.
 

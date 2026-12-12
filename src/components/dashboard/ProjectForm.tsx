@@ -310,6 +310,7 @@ export function ProjectForm({
                 label={rtl ? "Description (Arabic)" : "Description (English)"}
                 htmlFor={`description_${which}`}
                 error={errors[`description_${which}`]?.message}
+                hint="The home page shows only the first sentence; the case study shows it all."
               >
                 <textarea
                   id={`description_${which}`}
@@ -453,10 +454,10 @@ export function ProjectForm({
         <h2 className="text-xl font-semibold text-[var(--text-primary)]">Links</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <Field
-            label="GitHub repository"
+            label="GitHub repository (optional)"
             htmlFor="github_url"
             error={errors.github_url?.message}
-            hint="Required to publish: the site only shows projects with a repository."
+            hint="Without it, the project's page shows no code button."
           >
             <input
               id="github_url"

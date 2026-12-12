@@ -212,6 +212,26 @@ for (const locale of ["ar", "en"] as const) {
     ).toBeGreaterThan(5);
   });
 
+  test(`${locale}: a one-sentence summary, and the screenshot keeps its size (D-041)`, async ({
+    page
+  }) => {
+    await open(page, locale);
+    const slides = page.locator("[data-featured] [role=tabpanel] article");
+    await expect(slides).not.toHaveCount(0);
+    // The frame stretches with the copy beside it; 480px is its own height at this width.
+    const heights = await slides.evaluateAll((els) =>
+      els.map((el) => (el.firstElementChild as HTMLElement).offsetHeight)
+    );
+    for (const height of heights) expect(height).toBeLessThanOrEqual(485);
+    await expect(slides.locator("li")).toHaveCount(0);
+
+    const arzaq = slides.filter({ has: page.locator('a[href$="/projects/arzaq-marketplace"]') });
+    const summary = (await arzaq.locator("p").first().textContent())!;
+    await page.goto(`/${locale}/projects/arzaq-marketplace`);
+    const full = page.locator("main p", { hasText: summary }).first();
+    expect((await full.textContent())!.length).toBeGreaterThan(summary.length);
+  });
+
   test(`${locale}: the section keeps its height from slide to slide at 360px`, async ({ page }) => {
     await open(page, locale, 360);
     await fromFirst(page);

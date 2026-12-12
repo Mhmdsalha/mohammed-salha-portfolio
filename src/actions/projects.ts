@@ -361,9 +361,8 @@ export async function updateProject(id: string, data: unknown): Promise<ActionRe
 }
 
 /**
- * Turns `published` or `featured` on or off from the projects table (D5-1). A project needs a
- * GitHub link to be published (migration 0002's policy); featuring one puts it at the end of
- * the carousel, and un-featuring clears its place.
+ * Turns `published` or `featured` on or off from the projects table (D5-1). Featuring a project
+ * puts it at the end of the carousel, and un-featuring clears its place.
  */
 export async function setProjectFlag(
   id: string,
@@ -388,7 +387,7 @@ export async function setProjectFlag(
   const supabase = createAdminClient();
   const { data: project, error: readError } = await supabase
     .from("projects")
-    .select("github_url,featured_order")
+    .select("featured_order")
     .eq("id", id)
     .maybeSingle();
   if (readError) return writeFailure(readError, "setProjectFlag");
@@ -396,9 +395,6 @@ export async function setProjectFlag(
 
   let change: { published: boolean } | { featured: boolean; featured_order: number | null };
   if (flag === "published") {
-    if (value && !project.github_url) {
-      return { success: false, message: "Add the project's GitHub link before publishing it." };
-    }
     change = { published: value };
   } else {
     try {

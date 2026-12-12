@@ -36,9 +36,11 @@ export const mockProjects: Project[] = [
     slug: "arzaq-marketplace",
     title_ar: "أرزاق - منصة عمل حر",
     title_en: "Arzaq - Freelance Marketplace",
-    description_ar: "منصة سوق خدمات عربية محلية مع تدفقات بائعين ومشترين ولوحات واضحة.",
+    // Several sentences, like the live descriptions: the slide shows only the first (D-041).
+    description_ar:
+      "منصة سوق خدمات عربية محلية مع تدفقات بائعين ومشترين ولوحات واضحة. تتيح للأفراد والمحال نشر طلباتهم مع تحديد المنطقة والميزانية، ولمقدمي الخدمات بناء ملفات مهنية وتقديم عروضهم. وتضم متجرًا للخدمات الجاهزة والمنتجات المحلية في ست فئات رئيسية. صُممت الواجهة من اليمين إلى اليسار وللجوال أولًا، مع مراعاة ضعف الاتصال بالإنترنت.",
     description_en:
-      "A full-stack Arabic marketplace platform with seller, buyer, and operational workflows.",
+      "A full-stack Arabic marketplace platform with seller, buyer, and operational workflows. People and shops post requests with an area and a budget, and providers build professional profiles and send their offers. It also has a shop for ready-made services and local products in six main categories. The interface is right to left and designed for phones first, with slow connections in mind.",
     category: "webapp",
     tags: ["Next.js", "Supabase", "Marketplace"],
     thumbnail_url: null,

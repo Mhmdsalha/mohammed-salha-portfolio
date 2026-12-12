@@ -19,7 +19,7 @@ Rebuild `mohammed-salha-portfolio` into an Arabic-first editorial portfolio, and
 
 - Public site: `/ar` (default) and `/en`, home page, project case-study pages, 404.
 - Dashboard: login, projects CRUD, image uploads, site settings, CV upload.
-- Only projects that have a GitHub repository are shown.
+- Every published project is shown; a GitHub repository is optional (D-041).
 
 ## Non-goals
 
@@ -105,7 +105,7 @@ Tickets run in phase order; tickets in the same phase run in parallel when their
 | P4-2 | Hero: line reveal, rotating role words, portrait clipped inside the circle, rotating text ring, two CTAs                                                       | A3    | P2-2        | LCP < 2.0 s on mobile; portrait never exceeds its circle at any width; rotating words have a static accessible name |
 | P4-3 | Spec strip: 4 cells (specialty, role, core stack, status + Gaza clock)                                                                                         | A3    | P2-2        | One column below 560 px; clock hydrates without mismatch warnings                                                   |
 | P4-4 | Featured carousel: `featured = true` ordered by `featured_order`; autoplay 6.5 s with progress bar; pause on hover, focus and hidden tab; arrow keys and swipe | A3    | A1 data API | Tabs follow the WAI-ARIA tabs pattern; reduced motion disables autoplay                                             |
-| P4-5 | Archive: all projects with a `github_url`, hover fill, link to case study                                                                                      | A3    | A1 data API | Projects without a GitHub URL never render                                                                          |
+| P4-5 | Archive: all published projects, hover fill, link to case study                                                                                                | A3    | A1 data API | Unpublished projects never render (D-041)                                                                           |
 | P4-6 | Skills: tabs + tiles from the skills table; each tile lists the projects that use it                                                                           | A3    | A1 data API | Tile count per tab matches the database                                                                             |
 | P4-7 | Education, contact, footer                                                                                                                                     | A3    | P3-1        | Contrast 4.5:1 or more on the dark block                                                                            |
 | P4-8 | Case-study page `/[locale]/projects/[slug]`: `generateStaticParams`, gallery, stack, links, `notFound()`                                                       | A3    | A1 data API | Unknown slug returns 404, not a crash                                                                               |
@@ -166,7 +166,7 @@ create policy "public read project_skills" on project_skills for select to anon 
 | D1-4 | Revalidation: `revalidateTag('projects')` / `revalidateTag('skills')` on every mutation; data fetches tagged                          | A1    | D1-2       | Edit in dashboard → `/ar`, `/en` and the case-study page update within one request |
 | D1-5 | Delete cleanup: remove a project's Storage folder when the row is deleted                                                             | A1    | D1-3       | No orphan files after delete (checked by test)                                     |
 | D5-1 | Projects table: search, published toggle, featured toggle, drag-to-reorder for `order_num` and `featured_order`                       | A5    | D1-2       | Reorder persists after reload; optimistic UI rolls back on error                   |
-| D5-2 | Project form: AR/EN tabs, label, highlights, skills multi-select, GitHub URL required, slug auto-generated and editable               | A5    | D1-2       | Zod errors show next to each field in both languages; unsaved-changes warning      |
+| D5-2 | Project form: AR/EN tabs, label, highlights, skills multi-select, GitHub URL optional (D-041), slug auto-generated and editable       | A5    | D1-2       | Zod errors show next to each field in both languages; unsaved-changes warning      |
 | D5-3 | Image manager: drag-and-drop, preview, reorder, set cover, delete; progress per file                                                  | A5    | D1-3       | Upload of 6 images at 5 MB each succeeds on a slow 3G profile                      |
 | D5-4 | Skills manager: CRUD + category + order                                                                                               | A5    | D1-2       | Changes appear in the public Skills tabs                                           |
 | D5-5 | Settings: contact links (validated URLs/phone), CV upload (PDF only, 5 MB) served at `/cv.pdf`                                        | A5    | D1-3       | Header CV button downloads the current file                                        |
@@ -239,7 +239,7 @@ The rebuild is done when every box below is ticked on the production URL, not on
 - [ ] `SESSION_SECRET`, `DASHBOARD_PASSWORD_HASH`, Supabase keys set in Vercel Production and Preview; old `DASHBOARD_PASSWORD` removed.
 - [ ] Supabase: migration applied, RLS on every table, Storage buckets deny anon writes, old Salla rows gone.
 - [ ] Real screenshots uploaded for every featured project; no placeholder visible.
-- [ ] Only projects with a GitHub URL are published.
+- [ ] Only projects that are ready are published; a GitHub URL is optional (D-041).
 - [ ] CV PDF uploaded and downloadable from the header.
 - [ ] QA gates 1–5 green on the production deploy.
 - [ ] Tested by hand on a real Android phone and iPhone, in Arabic and English.
