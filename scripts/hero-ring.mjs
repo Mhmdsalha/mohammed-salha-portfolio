@@ -52,6 +52,30 @@ function loadFont(sample) {
   throw new Error("Plex Sans Arabic 600 is not in .next: run `npm run build` first.");
 }
 
+const JOINS_NEXT = /[\u0626\u0628\u062a-\u062e\u0633-\u063a\u0641-\u0647\u064a]/; // two-sided letters
+
+/**
+ * Shapes one phrase. Always with a newly loaded font: this fontkit keeps state between calls, and
+ * the third phrase on a shared font came out with unjoined letters ("م ه ندس", D-044).
+ */
+function shape(phrase, sample) {
+  const run = loadFont(sample).layout(phrase);
+  // Check the joins: a letter that touches a neighbour must not be drawn in its standalone shape.
+  const letters = [...phrase.replace(/\p{M}/gu, "")];
+  const joined = letters.map(
+    (letter, i) =>
+      (/\p{L}/u.test(letter) && JOINS_NEXT.test(letters[i - 1] ?? "")) ||
+      (JOINS_NEXT.test(letter) && /\p{L}/u.test(letters[i + 1] ?? ""))
+  );
+  const alone = new Set(letters.filter((_, i) => !joined[i]));
+  for (const letter of new Set(letters.filter((l, i) => joined[i] && !alone.has(l)))) {
+    const standalone = loadFont(sample).layout(letter).glyphs[0].id;
+    if (run.glyphs.some((glyph) => glyph.id === standalone))
+      throw new Error(`"${letter}" in "${phrase}" is not joined to its neighbour.`);
+  }
+  return run;
+}
+
 /** Bends a point of the straight line of text onto the circle; x = 0 is the top. */
 function bend(x, y) {
   const angle = x / RADIUS;
@@ -111,7 +135,7 @@ function draw({ phrases, sample, size, repeat }) {
   const scale = size / font.unitsPerEm;
   const rtl = sample === "م";
   // Read right to left, the first phrase is the rightmost (the last one clockwise).
-  const runs = (rtl ? [...phrases].reverse() : phrases).map((text) => font.layout(text));
+  const runs = (rtl ? [...phrases].reverse() : phrases).map((text) => shape(text, sample));
   const sector = (2 * Math.PI * RADIUS) / repeat;
   const natural = runs.reduce((sum, run) => sum + run.advanceWidth * scale, 0);
   const free = sector - natural - GAP * runs.length;
