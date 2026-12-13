@@ -28,6 +28,13 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel }
     },
     {
+      // Safari's engine, which every iPhone browser uses (D-043). Run on demand:
+      //   npx playwright install webkit && npx playwright test --project=webkit
+      name: "webkit",
+      testIgnore: /(baseline|dashboard)\.spec\.ts/,
+      use: { ...devices["Desktop Safari"] }
+    },
+    {
       // Captures reference screenshots of the current site; run on demand, never in CI.
       name: "baseline",
       testMatch: /baseline\.spec\.ts/,

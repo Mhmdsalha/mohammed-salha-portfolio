@@ -259,7 +259,8 @@ for (const locale of ["ar", "en"] as const) {
     await expect(tab).toHaveCSS("outline-color", "rgb(200, 48, 42)");
     const box = (await tab.boundingBox())!;
     // The start-side edge (left in English, right in Arabic), 5px out: the ring's middle. With
-    // the first version's CSS (only overflow-x clipped) this pixel was the paper colour.
+    // the first version's CSS (only overflow-x clipped) this pixel was the paper colour, and in
+    // Safari's engine it was until D-043.
     const x = Math.round(locale === "ar" ? box.x + box.width + 5 : box.x - 5);
     const y = Math.round(box.y + box.height / 2);
     const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 } });
@@ -305,7 +306,11 @@ test.describe("on a touch phone", () => {
   }
 
   for (const locale of ["ar", "en"] as const) {
-    test(`${locale}: a swipe toward the line start shows the next slide`, async ({ page }) => {
+    test(`${locale}: a swipe toward the line start shows the next slide`, async ({
+      page,
+      browserName
+    }) => {
+      test.skip(browserName !== "chromium", "Uses the DevTools protocol, which only Chromium has");
       await page.goto(`/${locale}`, { waitUntil: "load" });
       // Stop rotation first, so autoplay cannot move between reading the slide and swiping.
       await toggle(page).tap();

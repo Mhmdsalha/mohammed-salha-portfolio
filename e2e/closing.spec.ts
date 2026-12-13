@@ -136,8 +136,13 @@ for (const locale of ["ar", "en"] as const) {
     });
 
     test("contact: the underline grows from the start side on hover and focus", async ({
-      page
+      page,
+      browserName
     }) => {
+      test.skip(
+        browserName === "webkit",
+        "Safari's Tab skips links unless the visitor turns it on"
+      );
       await page.emulateMedia({ reducedMotion: "reduce" });
       await open(page, locale);
       const link = contact(page).locator("li a").nth(1);
@@ -250,12 +255,16 @@ for (const locale of ["ar", "en"] as const) {
     test("a long email wraps inside the screen", async ({ page }) => {
       await open(page, locale, 360);
       const link = contact(page).locator("li a").first();
-      await link.locator("bdi").evaluate((el) => {
-        el.textContent = `${"long.name.".repeat(6)}@${"subdomain.".repeat(3)}example.com`;
+      // Change and measure in one step: hydration may replace the edited element in between.
+      const box = await link.evaluate((el) => {
+        el.querySelector("bdi")!.textContent =
+          `${"long.name.".repeat(6)}@${"subdomain.".repeat(3)}example.com`;
+        const { left, right, height } = el.getBoundingClientRect();
+        return { left, right, height };
       });
-      const box = (await link.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(360);
+      expect(box.height).toBeGreaterThan(44); // it did wrap
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(360);
     });
 
     test("on paper the sections are not blank", async ({ page }) => {
@@ -274,7 +283,11 @@ for (const locale of ["ar", "en"] as const) {
       expect(faded).toBe(0);
     });
 
-    test("labels are drawn in the design fonts, not a system fallback", async ({ page }) => {
+    test("labels are drawn in the design fonts, not a system fallback", async ({
+      page,
+      browserName
+    }) => {
+      test.skip(browserName !== "chromium", "Uses the DevTools protocol, which only Chromium has");
       await open(page, locale);
       const session = await page.context().newCDPSession(page);
       await session.send("DOM.enable");

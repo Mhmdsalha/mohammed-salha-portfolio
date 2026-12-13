@@ -181,9 +181,10 @@ export function FeaturedCarousel({ tabs, panels, header, copy }: FeaturedCarouse
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setStopped(true);
       }}
       // clip on both axes: the slide's entrance starts 48px past the inline end, which in Arabic
-      // would add scrollable width for 0.8 s. overflow-clip-margin only works when both axes clip
-      // (A7 review), and it keeps the focus rings of edge controls visible.
-      className="overflow-clip pt-[clamp(64px,9vw,120px)] pb-10 [overflow-clip-margin:8px]"
+      // would add scrollable width for 0.8 s. The box is 8px wider on each side, inside the page
+      // gutter, so the focus rings of edge controls stay visible; Safari ignores
+      // overflow-clip-margin, which did this before (D-043).
+      className="-mx-2 overflow-clip px-2 pt-[clamp(64px,9vw,120px)] pb-10"
     >
       <SectionHeader
         id={headingId}
