@@ -257,6 +257,15 @@ for (const locale of ["ar", "en"] as const) {
     await page.mouse.move(0, 890);
     // The ring's colour fades in from ink (transition-colors); wait until it is the accent.
     await expect(tab).toHaveCSS("outline-color", "rgb(200, 48, 42)");
+    // The page scrolls smoothly; measure only once the tab has stopped moving.
+    let top = NaN;
+    await expect
+      .poll(async () => {
+        const last = top;
+        top = (await tab.boundingBox())!.y;
+        return top === last;
+      })
+      .toBe(true);
     const box = (await tab.boundingBox())!;
     // The start-side edge (left in English, right in Arabic), 5px out: the ring's middle. With
     // the first version's CSS (only overflow-x clipped) this pixel was the paper colour, and in

@@ -976,6 +976,13 @@ Two of the three faults in D-042 show only in Safari, so the site was checked in
 - **Tests skipped in WebKit:** those that Tab to links (Safari's Tab skips links unless the visitor turns it on) and those that use Chromium's DevTools protocol (the touch swipe, the drawn font names). So the swipe is not tested in Safari's engine.
 - **Not a site fault, as far as known:** WebKit on Windows draws words that end in a mark (كاملًا, تجربةً) a little above the line, with web fonts. The iPhone shapes text with Apple's own engine, so this should not appear there; the owner's phone check confirms it.
 
+## D-044 The ring's letters join again — Accepted (2026-12-14)
+
+- **Fault:** the owner saw "م ه ندس" instead of "مهندس" in the hero ring. The outlines from D-042 had the unjoined letters drawn in, so every browser showed them. D-042 and D-043 checked the ring and missed it.
+- **Cause:** the `fontkit` copy in `next/font` keeps state between calls. With one font object for all phrases, the third phrase lost the joins of its first letters.
+- **Fix:** `scripts/hero-ring.mjs` loads the font again for each phrase, and stops with an error if a letter that touches a neighbour has its standalone shape. With the old shared font, the check does stop it.
+- The focus-ring test (D-043) now waits for the smooth scroll to end; on the live site it sometimes measured too early.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).
