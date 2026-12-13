@@ -37,7 +37,11 @@ async function tapInPlace(page: Page, selector: string) {
 for (const locale of ["ar", "en"] as const) {
   const other = locale === "ar" ? "en" : "ar";
 
-  test(`${locale}: desktop header, keyboard only, in reading order`, async ({ page }) => {
+  test(`${locale}: desktop header, keyboard only, in reading order`, async ({
+    page,
+    browserName
+  }) => {
+    test.skip(browserName === "webkit", "Safari's Tab skips links unless the visitor turns it on");
     await open(page, locale, 1280);
     const header = page.locator("[data-site-header]");
     const nav = header.getByRole("navigation");
@@ -110,7 +114,11 @@ for (const locale of ["ar", "en"] as const) {
     expect(shifts).toBe(0);
   });
 
-  test(`${locale}: mobile sheet traps focus, closes on Esc and returns focus`, async ({ page }) => {
+  test(`${locale}: mobile sheet traps focus, closes on Esc and returns focus`, async ({
+    page,
+    browserName
+  }) => {
+    test.skip(browserName === "webkit", "Safari's Tab skips links unless the visitor turns it on");
     await open(page, locale, 360);
     const header = page.locator("[data-site-header]");
     await expect(header.getByRole("navigation")).toBeHidden();
@@ -158,8 +166,10 @@ for (const locale of ["ar", "en"] as const) {
   });
 
   test(`${locale}: the skip link shows fully, shifts nothing, and targets clear the header`, async ({
-    page
+    page,
+    browserName
   }) => {
+    test.skip(browserName === "webkit", "Safari's Tab skips links unless the visitor turns it on");
     await open(page, locale, 1280);
     await page.waitForTimeout(1300);
     const headerBefore = await page.locator("[data-site-header]").boundingBox();
@@ -175,7 +185,11 @@ for (const locale of ["ar", "en"] as const) {
     ).toBe("96px");
   });
 
-  test(`${locale}: focus is clearly visible on the header controls`, async ({ page }) => {
+  test(`${locale}: focus is clearly visible on the header controls`, async ({
+    page,
+    browserName
+  }) => {
+    test.skip(browserName === "webkit", "Safari's Tab skips links unless the visitor turns it on");
     await open(page, locale, 360);
     const ring = (selector: string) =>
       page.locator(selector).evaluate((el) => {

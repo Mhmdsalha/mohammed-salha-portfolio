@@ -964,7 +964,17 @@ The owner's iPhone showed three faults.
   - The ring is no longer text, so it can no longer be the LCP element (see D-040 and the backlog).
 - **Rotating words:** rows were as tall as the line (1.35em), less than Alexandria's Arabic letters need. So the tails of one phrase were cut and showed above the next, in every browser. Rows are now 1.8em, with a negative margin that keeps the layout.
 - **Project page, main picture:** on phones it was wider than its frame and left the screen. The well had both a minimum height (240px) and a 16:9 ratio; where 16:9 of the width is under 240px, Safari widens the box to keep both, and Chromium does not. The project page's well now has the ratio only, so phones show the whole 16:9 picture. The home slides keep the minimum height, without a ratio.
-- **Checked:** Chromium only, with e2e tests for all three. Playwright's WebKit is not installed here, so the iPhone check is the owner's.
+- **Checked:** Chromium only, with e2e tests for all three. D-043 checks them in Safari's engine.
+
+## D-043 A check of the whole site in Safari's engine — Accepted (2026-12-14)
+
+Two of the three faults in D-042 show only in Safari, so the site was checked in Playwright's WebKit (27.2, official download): the home page, all 8 project pages and the 404 page, in Arabic and English, at iPhone 14 size on production.
+
+- **Layout:** no horizontal overflow, nothing outside the screen, no broken picture, no script error. The hero ring, the rotating words and the project picture (D-042) are right.
+- **Found and fixed:** the keyboard focus ring of the first tab in the featured section was cut at the screen side. The section clipped with `overflow-clip-margin: 8px`, which Safari ignores. The section is now 8px wider on each side, inside the gutter, and needs no margin property.
+- **New Playwright project `webkit`:** run `npx playwright install webkit` once, then `npx playwright test --project=webkit` against `BASE_URL`. CI and `npm run e2e` stay on Chromium.
+- **Tests skipped in WebKit:** those that Tab to links (Safari's Tab skips links unless the visitor turns it on) and those that use Chromium's DevTools protocol (the touch swipe, the drawn font names). So the swipe is not tested in Safari's engine.
+- **Not a site fault, as far as known:** WebKit on Windows draws words that end in a mark (كاملًا, تجربةً) a little above the line, with web fonts. The iPhone shapes text with Apple's own engine, so this should not appear there; the owner's phone check confirms it.
 
 ## Backlog (not in scope until A0 schedules it)
 
