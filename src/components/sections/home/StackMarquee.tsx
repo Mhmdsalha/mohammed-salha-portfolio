@@ -11,7 +11,6 @@ export async function StackMarquee({ locale }: { locale: Locale }) {
     <Marquee
       items={ITEMS.map((item) => t(`items.${item}`))}
       label={t("label")}
-      pauseLabel={t("pause")}
       className="mt-[clamp(48px,7vw,90px)]"
     />
   );

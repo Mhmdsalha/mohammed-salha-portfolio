@@ -77,7 +77,7 @@ Arabic display line-heights are already ≥ 1.15 and letter-spacing is 0, matchi
 | `spin` / `spinr` | Text ring 28s, dashed ring 40s | CSS |
 | `pulse` | Availability dots | box-shadow pulse |
 | `cycle` | Rotating role words | `translateY` steps over 1.35em rows |
-| `marquee` | Stack band | `translateX(-50%)`, pauses on hover |
+| `marquee` | Stack band | `translateX(-50%)`; the design pauses it on hover, the site does not (D-045) |
 | `slidein` / `visin` | Carousel copy and visual | CSS on slide change |
 | `progress` | Active carousel tab bar | `scaleX` over 6.5s, paused with the stage |
 | Row fill | Archive rows | `::before` `scaleY` with accent, title shifts 14px |

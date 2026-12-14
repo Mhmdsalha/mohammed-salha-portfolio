@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArchiveSection } from "@/components/sections/home/ArchiveSection";
 import { ContactSection } from "@/components/sections/home/ContactSection";
@@ -11,7 +12,7 @@ import { StackMarquee } from "@/components/sections/home/StackMarquee";
 import { JsonLd } from "@/components/site/JsonLd";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { otherLocale } from "@/lib/i18n/locales";
+import { isLocale, otherLocale } from "@/lib/i18n/locales";
 import { alternatesFor, defaultOgImage, profileLinks, socialMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/site-settings";
 import { profilePageJsonLd } from "@/lib/structured-data";
@@ -26,6 +27,9 @@ export async function generateMetadata({
   params: Promise<{ locale: Locale }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  // "/x.txt" also matches this route. The layout answers it with a 404, but the page and its
+  // metadata run alongside the layout, and failed first: the visitor got a 500 (D-046).
+  if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: "site.meta" });
   return {
     alternates: alternatesFor(locale),
@@ -42,6 +46,7 @@ export async function generateMetadata({
 
 export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const [settings, t, other] = await Promise.all([
     getSiteSettings(),

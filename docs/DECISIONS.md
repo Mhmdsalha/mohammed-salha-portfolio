@@ -983,6 +983,36 @@ Two of the three faults in D-042 show only in Safari, so the site was checked in
 - **Fix:** `scripts/hero-ring.mjs` loads the font again for each phrase, and stops with an error if a letter that touches a neighbour has its standalone shape. With the old shared font, the check does stop it.
 - The focus-ring test (D-043) now waits for the smooth scroll to end; on the live site it sometimes measured too early.
 
+## D-045 The marquee never pauses — Accepted (2026-12-14)
+
+The owner asked for the stack band to keep moving under the mouse and to lose its pause button. Both are gone, with their message keys; this replaces the pause described in D-022 and the SPEC's "pauses on hover".
+
+- **Trade-off:** WCAG 2.2.2 (level A) asks for a way to pause content that moves for more than 5 seconds. The band no longer meets it, except for visitors whose device asks for reduced motion: there it does not move. The list is still read once by screen readers. axe does not check this rule.
+
+## D-046 Missing files are a 404, not a 500 — Accepted (2026-12-14)
+
+- **Fault:** `/x.txt`, or any first segment with a dot that is no real file, answered 500 with the "something went wrong" page. The middleware lets dots through, so the address reached `[locale]`. The layout answers that with a 404, but the home page and its metadata run alongside it and failed first on the language "x.txt". D-040 had recorded a 404 here.
+- **Fix:** an `afterFiles` rewrite in `next.config.ts` sends such addresses to a path no route has, so `global-not-found.tsx` renders the site's own 404. Real files and fixed routes (`/cv.pdf`, `/robots.txt`, the icons) are matched before it. The home page also checks the language itself.
+- `e2e/locale.spec.ts` covers it.
+
+## D-047 Project closed — Accepted (2026-12-14)
+
+The owner tested the live site by hand, reported it fine, and asked to close the project.
+
+- **Content:** 8 published projects. The 5 featured ones all have real screenshots; the graduation project is now one of them, and Oud is in the archive only.
+- **Supabase (read-only query):**
+  - row level security is on for every table in `public` and for `storage.objects`;
+  - the only public policies are reads: published projects, skills, and the links of visible projects;
+  - Storage has no policy at all, so only the server's service key can write a file;
+  - `cv` and `site-settings` are private; the old public address of the settings file no longer serves it. `projects` is public, for the pictures.
+- **Tests on a local build:** 268 unit tests. The full e2e suite in Edge: 190 passed; 3 timed out under load and passed when run again. In Safari's engine, the hero, header, featured, closing and case-study specs: 108 passed. After D-046 the affected specs ran again in Edge: 84 passed.
+- **Lighthouse:** on the local build accessibility and SEO are 100, and so is Best Practices apart from a script that only Vercel serves. CLS is 0 and script transfer 122 KB. The LCP element is now the portrait, no longer the ring.
+- **Known gaps, accepted at closing:**
+  - Mobile performance on `/ar` against the budget of 95: the last valid production figure is D-040's median of 89. The connection was too unstable to measure production again; the local build gave 79, 85 and 84 for `/ar` and 88 for `/en`, which D-040 measured at 97 on production, so local figures run lower.
+  - Speed Insights' mobile p75 LCP (under 2.0 s) needs real visitors.
+  - The touch swipe is not tested automatically in Safari's engine (D-043).
+  - PRs #30 to #32 and the closing PR had no separate A7 review.
+
 ## Backlog (not in scope until A0 schedules it)
 
 - Run `npm run e2e` in CI against each PR's Vercel preview URL (D-019).

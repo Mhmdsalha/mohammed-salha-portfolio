@@ -91,7 +91,6 @@
     },
     "marquee": {
       "label": "Technologies I work with",
-      "pause": "Pause animation",
       "items": {
         "1": "Next.js",
         "2": "React",
