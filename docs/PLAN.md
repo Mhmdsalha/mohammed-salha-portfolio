@@ -235,15 +235,17 @@ A PR merges only when all five gates pass; A6 automates gates 1–4 in CI and A7
 
 The rebuild is done when every box below is ticked on the production URL, not on a preview.
 
-- [ ] All Critical, High and Medium audit findings closed, each with a linked PR.
-- [ ] `SESSION_SECRET`, `DASHBOARD_PASSWORD_HASH`, Supabase keys set in Vercel Production and Preview; old `DASHBOARD_PASSWORD` removed.
-- [ ] Supabase: migration applied, RLS on every table, Storage buckets deny anon writes, old Salla rows gone.
-- [ ] Real screenshots uploaded for every featured project; no placeholder visible.
-- [ ] Only projects that are ready are published; a GitHub URL is optional (D-041).
-- [ ] CV PDF uploaded and downloadable from the header.
-- [ ] QA gates 1–5 green on the production deploy.
-- [ ] Tested by hand on a real Android phone and iPhone, in Arabic and English.
-- [ ] Vercel Analytics or Speed Insights on; 404 and error pages checked.
+- [x] All Critical, High and Medium audit findings closed, each with a linked PR.
+- [x] `SESSION_SECRET`, `DASHBOARD_PASSWORD_HASH`, Supabase keys set in Vercel Production and Preview; old `DASHBOARD_PASSWORD` removed.
+- [x] Supabase: migration applied, RLS on every table, Storage buckets deny anon writes, old Salla rows gone.
+- [x] Real screenshots uploaded for every featured project; no placeholder visible.
+- [x] Only projects that are ready are published; a GitHub URL is optional (D-041).
+- [x] CV PDF uploaded and downloadable from the header.
+- [ ] QA gates 1–5 green on the production deploy. Closed by the owner with the gaps listed in D-047.
+- [x] Tested by hand on a real Android phone and iPhone, in Arabic and English.
+- [x] Vercel Analytics or Speed Insights on; 404 and error pages checked.
+
+Closed on 2026-12-14 (D-047).
 
 ## Agent prompts
 

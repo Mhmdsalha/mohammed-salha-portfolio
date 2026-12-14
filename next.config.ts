@@ -11,6 +11,17 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4mb"
     }
   },
+  // A first segment with a dot that is no real file ("/x.txt"; the middleware lets dots through)
+  // would match [locale]. Send it to a path no route has, so the visitor gets our 404 page from
+  // global-not-found.tsx (D-046). "afterFiles" runs after real files and fixed routes such as
+  // /cv.pdf and /robots.txt, and before [locale].
+  rewrites: async () => ({
+    beforeFiles: [],
+    afterFiles: [
+      { source: "/:file([^/]*\\.[^/]*)/:rest*", destination: "/ar/not-found/:file/:rest*" }
+    ],
+    fallback: []
+  }),
   images: {
     qualities: [75, 100],
     remotePatterns: [

@@ -47,7 +47,6 @@ const COPY = {
     aside: "كل أداة هنا مرتبطة بمشروع حقيقي.",
     revealText: "يظهر هذا المربع عند التمرير إليه، أو مباشرة إذا كانت الحركة مقللة.",
     stack: "التقنيات",
-    pause: "إيقاف الحركة",
     nested: "زر داخل كتلة إنجليزية ضمن صفحة عربية:"
   },
   en: {
@@ -68,7 +67,6 @@ const COPY = {
     aside: "Every tool here is tied to a real project.",
     revealText: "This box rises in as you scroll to it, or simply appears with reduced motion.",
     stack: "Stack",
-    pause: "Pause animation",
     nested: "Button inside an Arabic block within an English page:"
   }
 };
@@ -136,7 +134,7 @@ function Demo({ locale }: { locale: keyof typeof COPY }) {
         </Reveal>
       </div>
 
-      <Marquee items={STACK} label={t.stack} pauseLabel={t.pause} />
+      <Marquee items={STACK} label={t.stack} />
     </section>
   );
 }

@@ -37,7 +37,10 @@ test("an unmatched URL is a localised 404 rendered on the server", async ({ requ
   for (const [path, lang, dir, title] of [
     ["/ar/definitely-not-a-page", "ar", "rtl", "الصفحة غير موجودة"],
     ["/en/definitely-not-a-page", "en", "ltr", "Page not found"],
-    ["/en/a/b/c", "en", "ltr", "Page not found"]
+    ["/en/a/b/c", "en", "ltr", "Page not found"],
+    // Dotted first segments pass the middleware and once reached [locale]: a 500 (D-046).
+    ["/no-such-file.txt", "ar", "rtl", "الصفحة غير موجودة"],
+    ["/no-such.dir/a/b", "ar", "rtl", "الصفحة غير موجودة"]
   ] as const) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);

@@ -118,16 +118,16 @@ describe("Reveal", () => {
 });
 
 describe("Marquee", () => {
-  const markup = html(<Marquee items={["Next.js", "React"]} label="Stack" pauseLabel="Pause" />);
+  const markup = html(<Marquee items={["Next.js", "React"]} label="Stack" />);
 
-  it("is always left-to-right and has a pausing hook for hover, focus and the control", () => {
+  it("is always left-to-right and never pauses, except under reduced motion (D-045)", () => {
     expect(markup).toMatch(/^<div dir="ltr"/);
-    expect(markup).toContain("group-hover:[animation-play-state:paused]");
-    expect(markup).toContain("group-has-[input:checked]:[animation-play-state:paused]");
+    expect(markup).not.toContain("animation-play-state");
+    expect(markup).not.toMatch(/<(input|button|label)/);
     expect(markup).toContain("motion-reduce:animate-none");
   });
 
-  it("exposes the items once to screen readers, with a labelled pause checkbox", () => {
+  it("exposes the items once to screen readers", () => {
     expect(markup.match(/<ul/g)).toHaveLength(2);
     expect(markup).toContain('aria-label="Stack"');
     expect(markup.match(/<ul[^>]*aria-hidden="true"/g)).toHaveLength(1);
@@ -135,9 +135,6 @@ describe("Marquee", () => {
     const firstCopy = markup.slice(markup.indexOf('aria-label="Stack"'), markup.indexOf("</ul>"));
     expect(firstCopy.match(/<li>[^<]+<\/li>/g)).toEqual(["<li>Next.js</li>", "<li>React</li>"]);
     expect(firstCopy.match(/<li aria-hidden="true">(Next\.js|React)<\/li>/g)).toHaveLength(2);
-    expect(markup).toMatch(
-      /<label[\s\S]*<input type="checkbox"[\s\S]*<span class="sr-only">Pause<\/span>/
-    );
   });
 });
 

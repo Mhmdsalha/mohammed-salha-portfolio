@@ -40,7 +40,7 @@ node scripts/hash-password.mjs
 
 `SUPABASE_SERVICE_ROLE_KEY` is required for dashboard writes, image uploads, and editable contact settings. Keep it secret and never expose it in client code.
 
-Contact details such as WhatsApp, email, GitHub, LinkedIn, X, Khamsat, and Mostaql are managed from `/dashboard/settings` after login.
+The contact details (WhatsApp, email, GitHub, LinkedIn) and the CV are managed from `/dashboard/settings` after login.
 
 ## Supabase Setup
 

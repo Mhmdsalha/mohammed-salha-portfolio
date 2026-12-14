@@ -60,12 +60,13 @@ test("the arrow points and moves in the reading direction (RTL vs LTR)", async (
   }
 });
 
-test("the marquee pauses on hover", async ({ page }) => {
+test("the marquee keeps moving under the mouse and has no control (D-045)", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page);
-  const marquee = demo(page, "en").locator('[dir="ltr"].group').last();
+  const marquee = demo(page, "en").locator("[data-marquee]");
   await marquee.hover();
-  await expect(marquee.locator(".animate-marquee")).toHaveCSS("animation-play-state", "paused");
+  await expect(marquee.locator(".animate-marquee")).toHaveCSS("animation-play-state", "running");
+  await expect(marquee.locator("input, button")).toHaveCount(0);
 });
 
 test("no horizontal scroll at 360px (R4)", async ({ page }) => {
@@ -117,29 +118,6 @@ test("an LTR block inside the Arabic page follows its own direction", async ({ p
 
   const nestedRtl = demo(page, "en").locator('[data-demo-part="nested"] a');
   await expect(nestedRtl.locator("svg")).toHaveCSS("scale", "-1 1");
-});
-
-test("the marquee pause control works by keyboard (WCAG 2.2.2)", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await open(page);
-  const band = demo(page, "en").locator('[dir="ltr"].group').last();
-  const track = band.locator(".animate-marquee");
-  const toggle = band.getByRole("checkbox", { name: "Pause animation" });
-
-  await expect(track).toHaveCSS("animation-play-state", "running");
-  await toggle.focus();
-  await page.keyboard.press("Space");
-  await expect(toggle).toBeChecked();
-  await page.mouse.move(0, 0);
-  await page.locator("body").evaluate(() => (document.activeElement as HTMLElement)?.blur());
-  // Paused by the control alone, not by hover or focus.
-  await expect(track).toHaveCSS("animation-play-state", "paused");
-});
-
-test("the marquee pause control is hidden when nothing moves", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await open(page);
-  await expect(demo(page, "en").getByRole("checkbox", { name: "Pause animation" })).toBeHidden();
 });
 
 test("the marquee loop is seamless on a 1920px screen", async ({ page }) => {
